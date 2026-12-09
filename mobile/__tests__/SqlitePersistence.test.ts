@@ -195,7 +195,7 @@ describe('SQLite Schema, Repositories & Store Persistence (01-02-PLAN)', () => {
     await db.execAsync('PRAGMA user_version = 2;');
     await db.runAsync(
       `INSERT INTO students (id, external_id, full_name, age, class_section, school_name, guardian_contact, created_by, updated_at, sync_status)
-       VALUES ('seed-stu-1', '1042', 'Legacy Seed Student', 14, '8-B', 'Seed School', NULL, 'seed', '2026-12-01T00:00:00Z', 'synced'),
+       VALUES ('11111111-1111-4111-8111-111111111042', '1042', 'Legacy Seed Student', 14, '8-B', 'Seed School', NULL, 'seed', '2026-12-01T00:00:00Z', 'synced'),
               ('real-stu-1', '2001', 'Real Student', 15, '9-A', 'Real School', NULL, 'teacher', '2026-12-09T00:00:00Z', 'pending')`,
     );
     await db.runAsync(
@@ -205,11 +205,11 @@ describe('SQLite Schema, Repositories & Store Persistence (01-02-PLAN)', () => {
     );
     await db.runAsync(
       `INSERT INTO followups (id, student_id, student_name, risk_level, action, due_date, status, notes_json, updated_at, sync_status)
-       VALUES ('fu-1', 'seed-stu-1', 'Legacy Seed Student', 'High', 'Refer', 'Due 12 Dec', 'Pending', '[]', '2026-12-01T00:00:00Z', 'synced')`,
+       VALUES ('22222222-2222-4222-8222-222222222001', '11111111-1111-4111-8111-111111111042', 'Legacy Seed Student', 'High', 'Refer', 'Due 12 Dec', 'Pending', '[]', '2026-12-01T00:00:00Z', 'synced')`,
     );
     await db.runAsync(
       `INSERT INTO health_reports (id, title, subtitle, student_id, risk_level, created_at, summary_text, updated_at, sync_status)
-       VALUES ('rep-1', 'Legacy Report', 'Seed', 'seed-stu-1', 'Low', '05 Dec 2026', 'Text', '2026-12-01T00:00:00Z', 'synced')`,
+       VALUES ('33333333-3333-4333-8333-333333333004', 'Riya Kulkarni', 'Screened 02 Dec 2026', '11111111-1111-4111-8111-111111111051', 'Low', '02 Dec 2026', 'Text', '2026-12-01T00:00:00Z', 'synced')`,
     );
 
     await runMigrations(db);

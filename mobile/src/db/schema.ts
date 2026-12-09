@@ -208,26 +208,34 @@ export async function runMigrations(db: SQLiteAdapter): Promise<number> {
   if (currentVersion < 4) {
     await db.withTransactionAsync(async () => {
       await db.execAsync(`
-        CREATE TABLE IF NOT EXISTS local_accounts (
-          uid TEXT PRIMARY KEY NOT NULL,
-          auth_email TEXT NOT NULL,
-          username TEXT,
-          phone_normalized TEXT,
-          external_id TEXT,
-          full_name TEXT NOT NULL,
-          role TEXT NOT NULL,
-          school_id TEXT,
-          school_name TEXT,
-          status TEXT NOT NULL DEFAULT 'active',
-          offline_pin_hash TEXT,
-          student_record_id TEXT,
-          pending_firebase_provision INTEGER NOT NULL DEFAULT 0,
-          updated_at TEXT NOT NULL
-        );
-
-        CREATE INDEX IF NOT EXISTS idx_local_accounts_username ON local_accounts(username);
-        CREATE INDEX IF NOT EXISTS idx_local_accounts_phone ON local_accounts(phone_normalized);
-        CREATE INDEX IF NOT EXISTS idx_local_accounts_ext_id ON local_accounts(external_id);
+        DELETE FROM menstrual_baselines
+        WHERE student_id IN (SELECT id FROM students WHERE created_by = 'seed' OR id LIKE '11111111-1111-4111-8111-%')
+           OR student_id LIKE '11111111-1111-4111-8111-%';
+        DELETE FROM screenings
+        WHERE student_id IN (SELECT id FROM students WHERE created_by = 'seed' OR id LIKE '11111111-1111-4111-8111-%')
+           OR student_id LIKE '11111111-1111-4111-8111-%';
+        DELETE FROM period_logs
+        WHERE student_id LIKE '11111111-1111-4111-8111-%';
+        DELETE FROM symptom_logs
+        WHERE student_id LIKE '11111111-1111-4111-8111-%';
+        DELETE FROM sync_outbox
+        WHERE entity_id IN (SELECT id FROM students WHERE created_by = 'seed' OR id LIKE '11111111-1111-4111-8111-%')
+           OR entity_id LIKE '11111111-1111-4111-8111-%'
+           OR entity_id LIKE '22222222-2222-4222-8222-%'
+           OR entity_id LIKE '33333333-3333-4333-8333-%'
+           OR entity_id IN ('u-1', 'u-2', 'u-3', 'u-4', 'u-5', 'fu-1', 'fu-2', 'fu-3', 'fu-4', 'rep-1', 'rep-2', 'rep-3', 'rep-4');
+        DELETE FROM students
+        WHERE created_by = 'seed' OR id LIKE '11111111-1111-4111-8111-%';
+        DELETE FROM followups
+        WHERE id LIKE '22222222-2222-4222-8222-%'
+           OR id IN ('fu-1', 'fu-2', 'fu-3', 'fu-4')
+           OR student_id LIKE '11111111-1111-4111-8111-%';
+        DELETE FROM health_reports
+        WHERE id LIKE '33333333-3333-4333-8333-%'
+           OR id IN ('rep-1', 'rep-2', 'rep-3', 'rep-4')
+           OR student_id LIKE '11111111-1111-4111-8111-%';
+        DELETE FROM managed_users
+        WHERE id IN ('u-1', 'u-2', 'u-3', 'u-4', 'u-5');
       `);
       await db.execAsync(`PRAGMA user_version = ${LATEST_SCHEMA_VERSION};`);
     });
