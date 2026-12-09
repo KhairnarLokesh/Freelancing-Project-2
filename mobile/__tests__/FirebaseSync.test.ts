@@ -41,7 +41,12 @@ describe('Firebase Auth, Admin Approval Gate & Two-Way Outbox Sync (SYNC-01..02)
     expect(reg.ok).toBe(true);
     if (!reg.ok) return;
     expect(reg.profile.status).toBe('pending');
-    expect(mockDocs.get(`users/${reg.profile.uid}`)?.status).toBe('pending');
+    const savedUserDoc = mockDocs.get(`users/${reg.profile.uid}`);
+    expect(savedUserDoc?.status).toBe('pending');
+    expect(
+      Object.values(savedUserDoc ?? {}).some((v) => v === undefined),
+    ).toBe(false);
+    expect('organization' in (savedUserDoc ?? {})).toBe(false);
 
     // Pending user cannot sync clinical records
     const blockedSync = await syncService.syncOutboxWithFirestore(db);

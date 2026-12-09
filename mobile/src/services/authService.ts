@@ -52,6 +52,13 @@ export function toSchoolId(name: string): string {
   return slug || 'zp-high-school';
 }
 
+/** Removes keys with `undefined` values because Firestore rejects `undefined` in `setDoc()`. */
+function stripUndefined<T extends object>(obj: T): Partial<T> {
+  return Object.fromEntries(
+    Object.entries(obj).filter(([, value]) => value !== undefined),
+  ) as Partial<T>;
+}
+
 function inferRoleFromEmail(email: string): UserRole {
   const lower = email.toLowerCase();
   if (lower.includes('health') || lower.includes('phc') || lower.includes('asha')) {
@@ -205,7 +212,7 @@ export const authService = {
           assignedSchools: [],
           updatedAt: nowIsoUtc(),
         };
-        await setDoc(doc(db, 'users', uid), profile);
+        await setDoc(doc(db, 'users', uid), stripUndefined(profile));
       }
 
       if (profile.status === 'blocked') {
@@ -330,7 +337,7 @@ export const authService = {
         updatedAt: now,
       };
 
-      await setDoc(doc(db, 'users', uid), profile);
+      await setDoc(doc(db, 'users', uid), stripUndefined(profile));
       await sessionRepo.saveSession({
         uid,
         identifier: profile.email,
@@ -429,7 +436,7 @@ export const authService = {
         updatedAt: now,
       };
 
-      await setDoc(doc(db, 'users', uid), profile);
+      await setDoc(doc(db, 'users', uid), stripUndefined(profile));
       await sessionRepo.saveSession({
         uid,
         identifier: profile.fullName,
