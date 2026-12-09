@@ -10,6 +10,9 @@ import { PrimaryButton } from '../../components/PrimaryButton';
 import { OfflineTopBar } from '../../components/OfflineTopBar';
 import { useAppStore } from '../../store/useAppStore';
 import { usePreInfoStore } from '../../store/usePreInfoStore';
+import { useClinicalStore } from '../../store/useClinicalStore';
+import { initDatabase } from '../../db/database';
+import { studentTrackerRepo } from '../../db/repositories/studentTrackerRepo';
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -21,10 +24,27 @@ export const PreInfoCompleteScreen: React.FC<Props> = ({ navigation }) => {
   const loginDemoUser = useAppStore((s) => s.loginDemoUser);
   const studentDraft = usePreInfoStore((s) => s.studentDraft);
   const commitToSqlite = usePreInfoStore((s) => s.commitToSqlite);
+  const loadStudentTracker = useClinicalStore((s) => s.loadStudentTracker);
 
   const handleStartTracking = async () => {
     const identifier = studentDraft?.fullName || 'student@school.in';
-    await commitToSqlite(studentDraft?.studentId || identifier);
+    let targetStudentId = studentDraft?.studentId || identifier;
+    try {
+      await initDatabase();
+      if (studentDraft) {
+        targetStudentId = await studentTrackerRepo.upsertStudentFromOnboarding({
+          externalId: studentDraft.studentId,
+          fullName: studentDraft.fullName,
+          classSection: studentDraft.classSection,
+          schoolName: studentDraft.school,
+          guardianContact: studentDraft.guardianContact,
+        });
+      }
+    } catch {
+      // Non-fatal in preview environments without native SQLite
+    }
+    await commitToSqlite(targetStudentId);
+    await loadStudentTracker(targetStudentId);
     loginDemoUser(identifier, 'student');
     navigation.reset({
       index: 0,

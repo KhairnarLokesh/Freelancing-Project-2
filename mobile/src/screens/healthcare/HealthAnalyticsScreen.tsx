@@ -23,8 +23,8 @@ export const HealthAnalyticsScreen: React.FC = () => {
   );
 
   const handleExport = () => {
-    generateReportForStudent(undefined);
-    navigation.navigate('HealthReports');
+    const created = generateReportForStudent(undefined);
+    navigation.navigate('ReportPreview', { reportId: created.id });
   };
 
   return (

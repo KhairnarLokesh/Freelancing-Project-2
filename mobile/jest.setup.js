@@ -168,3 +168,15 @@ jest.mock('lucide-react-native', () => {
     }
   );
 });
+
+jest.mock('expo-print', () => ({
+  printAsync: jest.fn(async () => undefined),
+  printToFileAsync: jest.fn(async () => ({
+    uri: 'file:///mock-cache/sakhicare-report.pdf',
+  })),
+}));
+
+jest.mock('expo-sharing', () => ({
+  isAvailableAsync: jest.fn(async () => true),
+  shareAsync: jest.fn(async () => undefined),
+}));

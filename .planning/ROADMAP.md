@@ -9,9 +9,9 @@
 
 | Phase | Title | Status | Requirements |
 | :---: | :--- | :--- | :--- |
-| **1** | **Frontend Foundation, App Info & Pre-Info Onboarding** | **Planned (Current)** | `FOUND-01..04`, `DB-01`, `PRE-01..04` |
-| **2** | Teacher Hub, Student Registry & Health Screening Form | Pending | `TCHR-01..03` |
-| **3** | On-Device ML Prediction, Recommendations & Offline PDF | Pending | `ML-01..02`, `REC-01`, `PDF-01` |
+| **1** | **Frontend Foundation, App Info & Pre-Info Onboarding** | **Done** | `FOUND-01..04`, `DB-01`, `PRE-01..04` |
+| **2** | **Student Interactive Period, Symptom Tracker & SQLite v2** | **Done (Verified)** | `TCHR-01..03`, `STUD-01` |
+| **3** | On-Device ML Prediction, Recommendations & Offline PDF (`03-01` DONE) | In Progress (`PDF-01` Verified) | `ML-01..02`, `REC-01`, `PDF-01` |
 | **4** | Firebase Two-Way Sync, Healthcare Worker & Student Flows | Pending | `SYNC-01..02`, `HCW-01`, `STUD-01` |
 | **5** | `Know More` Assistant (Offline FAQ + Online RAG) & Hardening | Pending | `RAG-01`, `SEC-01` |
 
@@ -33,6 +33,9 @@
 
 ## Phase 3: On-Device AI Risk Prediction, Recommendations & Offline PDF
 **Goal:** Train and export the offline anemia classifier (`XGBoost` or two-path `Random Forest`), enforce clinical red-flag rules, display localized guidance, and generate Devanagari-safe PDFs locally.
+
+**Completed Plans in Phase 3:**
+- `03-01-PLAN.md`: NHM RBSK/RKSK & WHO A4 offline HTML-to-PDF template (`reportPdfTemplate.ts`), interactive `ReportPreviewScreen` with privacy redaction & collapsible sections, and `expo-print` / `expo-sharing` offline PDF viewer/export (`VERIFIED` via `ReportPdf.test.tsx`).
 
 ## Phase 4: Firebase Two-Way Sync, Healthcare Worker & Student Flows
 **Goal:** Wire Firebase Auth + Firestore Security Rules + SQLite Outbox two-way sync, plus Healthcare Worker follow-up management, Admin approval, and Student dashboard views.

@@ -43,10 +43,13 @@ export type RootStackParamList = {
   Recommendations: { studentId?: string; riskLevel?: RiskLevel } | undefined;
   FollowUpManagement: undefined;
   HealthReports: undefined;
+  ReportPreview: { reportId: string };
   KnowMoreAssistant: undefined;
   SynchronizationStatus: undefined;
   SettingsScreen: undefined;
   MyRiskAssessment: undefined;
+  RecordPeriod: undefined;
+  SymptomTracker: undefined;
   HighRiskStudents: undefined;
   HealthAnalytics: undefined;
   UserManagement: undefined;
