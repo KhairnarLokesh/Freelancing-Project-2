@@ -1,6 +1,6 @@
 import type { SQLiteAdapter } from './types';
 
-export const LATEST_SCHEMA_VERSION = 4;
+export const LATEST_SCHEMA_VERSION = 5;
 
 const SCHEMA_V1_SQL = `
 CREATE TABLE IF NOT EXISTS app_settings (
@@ -236,6 +236,34 @@ export async function runMigrations(db: SQLiteAdapter): Promise<number> {
            OR student_id LIKE '11111111-1111-4111-8111-%';
         DELETE FROM managed_users
         WHERE id IN ('u-1', 'u-2', 'u-3', 'u-4', 'u-5');
+      `);
+      await db.execAsync(`PRAGMA user_version = 4;`);
+    });
+  }
+
+  if (currentVersion < 5) {
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(`
+        CREATE TABLE IF NOT EXISTS local_accounts (
+          uid TEXT PRIMARY KEY NOT NULL,
+          auth_email TEXT NOT NULL,
+          username TEXT,
+          phone_normalized TEXT,
+          external_id TEXT,
+          full_name TEXT NOT NULL,
+          role TEXT NOT NULL,
+          school_id TEXT,
+          school_name TEXT,
+          status TEXT NOT NULL DEFAULT 'active',
+          offline_pin_hash TEXT,
+          student_record_id TEXT,
+          pending_firebase_provision INTEGER NOT NULL DEFAULT 0,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_local_accounts_username ON local_accounts(username);
+        CREATE INDEX IF NOT EXISTS idx_local_accounts_phone ON local_accounts(phone_normalized);
+        CREATE INDEX IF NOT EXISTS idx_local_accounts_ext_id ON local_accounts(external_id);
       `);
       await db.execAsync(`PRAGMA user_version = ${LATEST_SCHEMA_VERSION};`);
     });

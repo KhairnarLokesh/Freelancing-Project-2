@@ -45,6 +45,7 @@ describe('SQLite Schema, Repositories & Store Persistence (01-02-PLAN)', () => {
       'audit_logs',
       'health_reports',
       'managed_users',
+      'local_accounts',
     ]) {
       expect(tableNames).toContain(required);
     }
