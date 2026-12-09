@@ -1,6 +1,6 @@
 import type { SQLiteAdapter } from './types';
 
-export const LATEST_SCHEMA_VERSION = 1;
+export const LATEST_SCHEMA_VERSION = 2;
 
 const SCHEMA_V1_SQL = `
 CREATE TABLE IF NOT EXISTS app_settings (
@@ -140,6 +140,48 @@ export async function runMigrations(db: SQLiteAdapter): Promise<number> {
   if (currentVersion < 1) {
     await db.withTransactionAsync(async () => {
       await db.execAsync(SCHEMA_V1_SQL);
+      await db.execAsync(`PRAGMA user_version = 1;`);
+    });
+  }
+
+  if (currentVersion < 2) {
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(`
+        CREATE TABLE IF NOT EXISTS period_logs (
+          id TEXT PRIMARY KEY NOT NULL,
+          student_id TEXT NOT NULL,
+          start_date TEXT NOT NULL,
+          duration_days INTEGER NOT NULL,
+          flow TEXT NOT NULL,
+          pad_every_2hrs INTEGER NOT NULL DEFAULT 0,
+          large_clots INTEGER NOT NULL DEFAULT 0,
+          sudden_flooding INTEGER NOT NULL DEFAULT 0,
+          missed_90_days INTEGER NOT NULL DEFAULT 0,
+          missed_school_days INTEGER NOT NULL DEFAULT 0,
+          notes TEXT,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          sync_status TEXT NOT NULL DEFAULT 'pending'
+        );
+
+        CREATE TABLE IF NOT EXISTS symptom_logs (
+          id TEXT PRIMARY KEY NOT NULL,
+          student_id TEXT NOT NULL,
+          log_date TEXT NOT NULL,
+          symptoms_json TEXT NOT NULL,
+          cramps_severity TEXT NOT NULL DEFAULT 'None',
+          iron_rich_food_today TEXT NOT NULL DEFAULT 'Weekly',
+          tea_after_meals INTEGER NOT NULL DEFAULT 0,
+          hemoglobin REAL,
+          doctor_suggestion TEXT NOT NULL,
+          created_at TEXT NOT NULL,
+          updated_at TEXT NOT NULL,
+          sync_status TEXT NOT NULL DEFAULT 'pending'
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_period_logs_student ON period_logs(student_id, start_date);
+        CREATE INDEX IF NOT EXISTS idx_symptom_logs_student ON symptom_logs(student_id, log_date);
+      `);
       await db.execAsync(`PRAGMA user_version = ${LATEST_SCHEMA_VERSION};`);
     });
   }

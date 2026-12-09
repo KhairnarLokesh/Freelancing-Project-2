@@ -1,47 +1,69 @@
-import React, { useState } from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import React from 'react';
+import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useNavigation } from '@react-navigation/native';
+import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { FileText } from 'lucide-react-native';
 import { colors, radii, spacing } from '../../theme/tokens';
 import { BerryHeaderLayout } from '../../components/BerryHeaderLayout';
 import { PrimaryButton } from '../../components/PrimaryButton';
-import {
-  type HealthReportItem,
-  useClinicalStore,
-} from '../../store/useClinicalStore';
+import { useClinicalStore } from '../../store/useClinicalStore';
+import { useAppStore } from '../../store/useAppStore';
+import type { RootStackParamList } from '../../types/navigation';
 
 export const HealthReportsScreen: React.FC = () => {
-  const navigation = useNavigation();
+  const navigation =
+    useNavigation<NativeStackNavigationProp<RootStackParamList>>();
+  const activeUser = useAppStore((s) => s.activeUser);
   const reports = useClinicalStore((s) => s.reports);
   const students = useClinicalStore((s) => s.students);
+  const activeStudentId = useClinicalStore((s) => s.activeStudentId);
   const generateReportForStudent = useClinicalStore(
     (s) => s.generateReportForStudent,
   );
-  const [openedReport, setOpenedReport] = useState<HealthReportItem | null>(
-    null,
-  );
+
+  const isStudent = activeUser?.role === 'student';
+  const resolvedStudentId = activeStudentId ?? students[0]?.id ?? null;
+
+  const visibleReports = isStudent
+    ? reports.filter(
+        (r) => Boolean(r.studentId) && r.studentId === resolvedStudentId,
+      )
+    : reports;
 
   const handleGenerateNew = () => {
-    const target = students[0];
-    const created = generateReportForStudent(target?.id);
-    setOpenedReport(created);
+    const targetId = isStudent
+      ? resolvedStudentId ?? undefined
+      : students[0]?.id;
+    const created = generateReportForStudent(targetId);
+    navigation.navigate('ReportPreview', { reportId: created.id });
   };
 
   return (
     <BerryHeaderLayout
-      title="Health Reports"
-      subtitle="PDF, stored offline"
+      title={isStudent ? 'My Health Reports' : 'Health Reports'}
+      subtitle={
+        isStudent
+          ? 'Only your personal reports • stored offline'
+          : 'PDF, stored offline'
+      }
       onBack={() => navigation.goBack()}
       footer={
         <PrimaryButton
           testID="reports-generate-btn"
-          label="Generate new report"
+          label={isStudent ? 'Generate my report' : 'Generate new report'}
           onPress={handleGenerateNew}
         />
       }
     >
       <View style={styles.list}>
-        {reports.map((report) => (
+        {visibleReports.length === 0 ? (
+          <View style={styles.emptyCard}>
+            <Text style={styles.emptyText}>
+              No personal reports yet. Tap &quot;Generate my report&quot; below to create your offline PDF summary.
+            </Text>
+          </View>
+        ) : null}
+        {visibleReports.map((report) => (
           <View key={report.id} style={styles.card}>
             <View style={styles.pdfIcon}>
               <FileText size={18} color={colors.primaryDark} />
@@ -54,7 +76,9 @@ export const HealthReportsScreen: React.FC = () => {
             <Pressable
               testID={`open-report-${report.id}`}
               style={styles.openBtn}
-              onPress={() => setOpenedReport(report)}
+              onPress={() =>
+                navigation.navigate('ReportPreview', { reportId: report.id })
+              }
             >
               <Text style={styles.openBtnText}>Open</Text>
             </Pressable>
@@ -69,21 +93,6 @@ export const HealthReportsScreen: React.FC = () => {
           recommendations, screening date and consultation guidance.
         </Text>
       </View>
-
-      <Modal visible={Boolean(openedReport)} transparent animationType="slide">
-        <View style={styles.modalBackdrop}>
-          <View style={styles.modalCard}>
-            <Text style={styles.modalTitle}>
-              {openedReport?.title} — Offline PDF Preview
-            </Text>
-            <Text style={styles.modalBody}>{openedReport?.summaryText}</Text>
-            <PrimaryButton
-              label="Close preview"
-              onPress={() => setOpenedReport(null)}
-            />
-          </View>
-        </View>
-      </Modal>
     </BerryHeaderLayout>
   );
 };
@@ -148,36 +157,22 @@ const styles = StyleSheet.create({
     borderColor: colors.border,
     padding: spacing.md,
   },
+  emptyCard: {
+    backgroundColor: colors.surface,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.border,
+    padding: spacing.lg,
+  },
+  emptyText: {
+    fontSize: 13,
+    lineHeight: 19,
+    color: colors.textSecondary,
+    textAlign: 'center',
+  },
   infoText: {
     fontSize: 12,
     lineHeight: 18,
     color: colors.textSecondary,
-  },
-  modalBackdrop: {
-    flex: 1,
-    backgroundColor: 'rgba(14, 15, 21, 0.5)',
-    justifyContent: 'center',
-    padding: spacing.xl,
-  },
-  modalCard: {
-    backgroundColor: colors.surface,
-    borderRadius: radii.xl,
-    padding: spacing.xl,
-    gap: spacing.md,
-  },
-  modalTitle: {
-    fontSize: 17,
-    fontWeight: '800',
-    color: colors.primaryDark,
-  },
-  modalBody: {
-    fontSize: 13,
-    lineHeight: 20,
-    color: colors.textPrimary,
-    backgroundColor: colors.background,
-    padding: spacing.md,
-    borderRadius: radii.md,
-    borderWidth: 1,
-    borderColor: colors.border,
   },
 });

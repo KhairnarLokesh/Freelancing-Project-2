@@ -4,6 +4,17 @@ import { initDatabase } from '../db/database';
 import { clinicalRepo } from '../db/repositories/clinicalRepo';
 import { syncService } from '../services/syncService';
 import {
+  studentTrackerRepo,
+  type RecordPeriodInput,
+  type StudentTrackerSnapshot,
+} from '../db/repositories/studentTrackerRepo';
+import type {
+  MenstrualBaselineRow,
+  PeriodLogRow,
+  StudentScreeningHistoryRow,
+  SymptomLogRow,
+} from '../db/types';
+import {
   FAQ_ANSWERS,
   type AssignedSchool,
   type DietaryHabit,
@@ -89,6 +100,12 @@ export function evaluateLocalRisk(draft: {
   reportedSymptoms: string[];
   ironIntake: IronIntake;
   hemoglobin: number | null;
+  durationDays?: number;
+  padEvery2Hrs?: boolean;
+  largeClots?: boolean;
+  suddenFlooding?: boolean;
+  missed90Days?: boolean;
+  teaAfterMeals?: boolean;
 }): { riskLevel: RiskLevel; contributingFactors: string[] } {
   const factors: string[] = [];
   let score = 0;
@@ -112,7 +129,26 @@ export function evaluateLocalRisk(draft: {
     factors.push('Heavy menstrual flow');
     score += 2;
   }
-  if (draft.irregularPeriods) {
+  if ((draft.durationDays ?? 0) > 7) {
+    factors.push(`Prolonged bleeding (${draft.durationDays} days)`);
+    score += 2;
+  }
+  if (draft.padEvery2Hrs) {
+    factors.push('Soaked pad changed every 1–2 hours');
+    score += 2;
+  }
+  if (draft.largeClots) {
+    factors.push('Large blood clots during period');
+    score += 1;
+  }
+  if (draft.suddenFlooding) {
+    factors.push('Sudden flooding of menstrual blood');
+    score += 1;
+  }
+  if (draft.missed90Days) {
+    factors.push('Missed period for more than 90 days');
+    score += 2;
+  } else if (draft.irregularPeriods) {
     factors.push('Irregular menstrual cycles');
     score += 1;
   }
@@ -130,9 +166,14 @@ export function evaluateLocalRisk(draft: {
     factors.push('Low iron-rich food intake');
     score += 2;
   }
+  if (draft.teaAfterMeals) {
+    factors.push('Tea/coffee right after meals');
+    score += 1;
+  }
 
   const severeRedFlag =
     (draft.hemoglobin !== null && draft.hemoglobin < 8.0) ||
+    (draft.padEvery2Hrs && (draft.largeClots || draft.suddenFlooding)) ||
     (draft.flow === 'Heavy' &&
       draft.reportedSymptoms.includes('Breathlessness') &&
       draft.reportedSymptoms.includes('Pale skin'));
@@ -168,9 +209,27 @@ interface ClinicalState {
   managedUsers: ManagedUser[];
   assignedSchools: AssignedSchool[];
   knowMoreMessages: KnowMoreMessage[];
+  activeStudentId: string | null;
+  studentBaseline: MenstrualBaselineRow | null;
+  studentPeriodLogs: PeriodLogRow[];
+  studentSymptomLogs: SymptomLogRow[];
+  studentScreeningHistory: StudentScreeningHistoryRow[];
   wizardDraft: StudentWizardDraft;
 
   hydrateFromDb: () => Promise<void>;
+  setActiveStudentId: (studentId: string | null) => void;
+  loadStudentTracker: (studentId?: string) => Promise<StudentTrackerSnapshot | null>;
+  recordStudentPeriod: (
+    input: Omit<RecordPeriodInput, 'studentId'> & { studentId?: string },
+  ) => Promise<PeriodLogRow | null>;
+  logStudentSymptomsAndAssess: (input: {
+    studentId?: string;
+    symptoms: string[];
+    crampsSeverity: 'None' | 'Mild' | 'Moderate' | 'Severe';
+    ironIntake: IronIntake;
+    teaAfterMeals: boolean;
+    hemoglobin: number | null;
+  }) => Promise<RiskLevel>;
   updateWizardDraft: (patch: Partial<StudentWizardDraft>) => void;
   resetWizardDraft: () => void;
   saveWizardStudent: () => StudentRecord;
@@ -201,6 +260,11 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
   managedUsers: [],
   assignedSchools: [],
   knowMoreMessages: [],
+  activeStudentId: null,
+  studentBaseline: null,
+  studentPeriodLogs: [],
+  studentSymptomLogs: [],
+  studentScreeningHistory: [],
   wizardDraft: { ...DEFAULT_WIZARD_DRAFT },
 
   hydrateFromDb: async () => {
@@ -218,6 +282,13 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
         name,
         studentCount,
       }));
+      const currentActive =
+        get().activeStudentId ?? snapshot.students[0]?.id ?? null;
+      const tracker = currentActive
+        ? await studentTrackerRepo
+            .loadStudentTrackerSnapshot(currentActive)
+            .catch(() => null)
+        : null;
       set({
         hydrated: true,
         students: snapshot.students,
@@ -228,10 +299,160 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
         pendingSyncItems: snapshot.pendingSyncItems,
         syncedCount: snapshot.syncedCount,
         lastSyncLabel: snapshot.lastSyncLabel,
+        activeStudentId: currentActive,
+        studentBaseline: tracker?.baseline ?? null,
+        studentPeriodLogs: tracker?.periodLogs ?? [],
+        studentSymptomLogs: tracker?.symptomLogs ?? [],
+        studentScreeningHistory: tracker?.screeningHistory ?? [],
       });
     } catch {
       set({ hydrated: true });
     }
+  },
+
+  setActiveStudentId: (studentId) => {
+    set({ activeStudentId: studentId });
+    if (studentId) {
+      void get().loadStudentTracker(studentId);
+    }
+  },
+
+  loadStudentTracker: async (studentIdOverride) => {
+    const targetId =
+      studentIdOverride ?? get().activeStudentId ?? get().students[0]?.id;
+    if (!targetId) return null;
+    try {
+      await initDatabase();
+      const tracker =
+        await studentTrackerRepo.loadStudentTrackerSnapshot(targetId);
+      set((state) => ({
+        activeStudentId: targetId,
+        studentBaseline: tracker.baseline,
+        studentPeriodLogs: tracker.periodLogs,
+        studentSymptomLogs: tracker.symptomLogs,
+        studentScreeningHistory: tracker.screeningHistory,
+        students: tracker.student
+          ? state.students.some((s) => s.id === tracker.student!.id)
+            ? state.students.map((s) =>
+                s.id === tracker.student!.id ? tracker.student! : s,
+              )
+            : [tracker.student!, ...state.students]
+          : state.students,
+      }));
+      return tracker;
+    } catch {
+      return null;
+    }
+  },
+
+  recordStudentPeriod: async (input) => {
+    const targetId =
+      input.studentId ?? get().activeStudentId ?? get().students[0]?.id;
+    if (!targetId) return null;
+    try {
+      await initDatabase();
+      const saved = await studentTrackerRepo.savePeriodLog({
+        ...input,
+        studentId: targetId,
+      });
+      const tracker =
+        await studentTrackerRepo.loadStudentTrackerSnapshot(targetId);
+      set((state) => ({
+        activeStudentId: targetId,
+        studentBaseline: tracker.baseline,
+        studentPeriodLogs: tracker.periodLogs,
+        studentSymptomLogs: tracker.symptomLogs,
+        studentScreeningHistory: tracker.screeningHistory,
+        students: tracker.student
+          ? state.students.map((s) =>
+              s.id === targetId ? tracker.student! : s,
+            )
+          : state.students,
+        pendingSyncItems: [
+          {
+            id: generateUuidV4(),
+            label: `Period logged (${input.startDate})`,
+            status: 'Waiting',
+          },
+          ...state.pendingSyncItems,
+        ],
+      }));
+      return saved;
+    } catch {
+      return null;
+    }
+  },
+
+  logStudentSymptomsAndAssess: async (input) => {
+    const state = get();
+    const targetId =
+      input.studentId ?? state.activeStudentId ?? state.students[0]?.id;
+    const latestPeriod = state.studentPeriodLogs[0];
+    const student = state.students.find((s) => s.id === targetId);
+
+    const { riskLevel, contributingFactors } = evaluateLocalRisk({
+      flow:
+        (latestPeriod?.flow as MenstrualFlow) ?? student?.flow ?? 'Normal',
+      irregularPeriods: Boolean(
+        state.studentBaseline?.irregular_periods || latestPeriod?.missed_90_days,
+      ),
+      reportedSymptoms: input.symptoms,
+      ironIntake: input.ironIntake,
+      hemoglobin: input.hemoglobin,
+      durationDays:
+        latestPeriod?.duration_days ??
+        state.studentBaseline?.period_duration_days ??
+        undefined,
+      padEvery2Hrs: Boolean(latestPeriod?.pad_every_2hrs),
+      largeClots: Boolean(latestPeriod?.large_clots),
+      suddenFlooding: Boolean(latestPeriod?.sudden_flooding),
+      missed90Days: Boolean(latestPeriod?.missed_90_days),
+      teaAfterMeals: input.teaAfterMeals,
+    });
+
+    if (!targetId) return riskLevel;
+
+    try {
+      await initDatabase();
+      await studentTrackerRepo.saveSymptomAndScreening({
+        studentId: targetId,
+        symptoms: input.symptoms,
+        crampsSeverity: input.crampsSeverity,
+        ironIntake: input.ironIntake,
+        teaAfterMeals: input.teaAfterMeals,
+        hemoglobin: input.hemoglobin,
+        riskLevel,
+        contributingFactors,
+      });
+
+      const tracker =
+        await studentTrackerRepo.loadStudentTrackerSnapshot(targetId);
+
+      set((prev) => ({
+        activeStudentId: targetId,
+        studentBaseline: tracker.baseline,
+        studentPeriodLogs: tracker.periodLogs,
+        studentSymptomLogs: tracker.symptomLogs,
+        studentScreeningHistory: tracker.screeningHistory,
+        students: tracker.student
+          ? prev.students.map((s) =>
+              s.id === targetId ? tracker.student! : s,
+            )
+          : prev.students,
+        pendingSyncItems: [
+          {
+            id: generateUuidV4(),
+            label: `Symptom & wellness check (${riskLevel} Risk)`,
+            status: 'Waiting',
+          },
+          ...prev.pendingSyncItems,
+        ],
+      }));
+    } catch {
+      // Non-fatal in preview environments without native SQLite
+    }
+
+    return riskLevel;
   },
 
   updateWizardDraft: (patch) =>

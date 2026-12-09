@@ -32,10 +32,13 @@ import { AIRiskAssessmentScreen } from '../screens/clinical/AIRiskAssessmentScre
 import { RecommendationsScreen } from '../screens/clinical/RecommendationsScreen';
 import { FollowUpManagementScreen } from '../screens/clinical/FollowUpManagementScreen';
 import { HealthReportsScreen } from '../screens/clinical/HealthReportsScreen';
+import { ReportPreviewScreen } from '../screens/clinical/ReportPreviewScreen';
 import { KnowMoreAssistantScreen } from '../screens/clinical/KnowMoreAssistantScreen';
 import { SynchronizationStatusScreen } from '../screens/clinical/SynchronizationStatusScreen';
 import { SettingsScreen } from '../screens/clinical/SettingsScreen';
 import { MyRiskAssessmentScreen } from '../screens/student/MyRiskAssessmentScreen';
+import { RecordPeriodScreen } from '../screens/student/RecordPeriodScreen';
+import { SymptomTrackerScreen } from '../screens/student/SymptomTrackerScreen';
 import { HighRiskStudentsScreen } from '../screens/healthcare/HighRiskStudentsScreen';
 import { HealthAnalyticsScreen } from '../screens/healthcare/HealthAnalyticsScreen';
 import { UserManagementScreen } from '../screens/admin/UserManagementScreen';
@@ -140,6 +143,7 @@ export const RootNavigator: React.FC = () => {
           component={FollowUpManagementScreen}
         />
         <Stack.Screen name="HealthReports" component={HealthReportsScreen} />
+        <Stack.Screen name="ReportPreview" component={ReportPreviewScreen} />
         <Stack.Screen
           name="KnowMoreAssistant"
           component={KnowMoreAssistantScreen}
@@ -154,6 +158,11 @@ export const RootNavigator: React.FC = () => {
         <Stack.Screen
           name="MyRiskAssessment"
           component={MyRiskAssessmentScreen}
+        />
+        <Stack.Screen name="RecordPeriod" component={RecordPeriodScreen} />
+        <Stack.Screen
+          name="SymptomTracker"
+          component={SymptomTrackerScreen}
         />
         <Stack.Screen
           name="HighRiskStudents"

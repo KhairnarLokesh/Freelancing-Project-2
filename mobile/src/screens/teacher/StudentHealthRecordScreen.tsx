@@ -69,8 +69,8 @@ export const StudentHealthRecordScreen: React.FC<Props> = ({
             label="Generate report"
             variant="outlined"
             onPress={() => {
-              generateReportForStudent(student.id);
-              navigation.navigate('HealthReports');
+              const created = generateReportForStudent(student.id);
+              navigation.navigate('ReportPreview', { reportId: created.id });
             }}
           />
         </View>

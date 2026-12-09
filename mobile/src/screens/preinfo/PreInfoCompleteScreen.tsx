@@ -10,6 +10,9 @@ import { PrimaryButton } from '../../components/PrimaryButton';
 import { OfflineTopBar } from '../../components/OfflineTopBar';
 import { useAppStore } from '../../store/useAppStore';
 import { usePreInfoStore } from '../../store/usePreInfoStore';
+import { useClinicalStore } from '../../store/useClinicalStore';
+import { initDatabase } from '../../db/database';
+import { studentTrackerRepo } from '../../db/repositories/studentTrackerRepo';
 
 type Props = NativeStackScreenProps<
   RootStackParamList,
@@ -22,13 +25,32 @@ export const PreInfoCompleteScreen: React.FC<Props> = ({ navigation }) => {
   const setAuthenticatedUser = useAppStore((s) => s.setAuthenticatedUser);
   const studentDraft = usePreInfoStore((s) => s.studentDraft);
   const commitToSqlite = usePreInfoStore((s) => s.commitToSqlite);
+  const loadStudentTracker = useClinicalStore((s) => s.loadStudentTracker);
 
   const handleStartTracking = async () => {
-    const identifier = studentDraft?.fullName || activeUser?.identifier || 'Student';
-    await commitToSqlite(studentDraft?.studentId || activeUser?.uid || identifier);
+    const identifier =
+      studentDraft?.fullName || activeUser?.identifier || 'Student';
+    let targetStudentId =
+      studentDraft?.studentId || activeUser?.uid || identifier;
+    try {
+      await initDatabase();
+      if (studentDraft) {
+        targetStudentId = await studentTrackerRepo.upsertStudentFromOnboarding({
+          externalId: studentDraft.studentId,
+          fullName: studentDraft.fullName,
+          classSection: studentDraft.classSection,
+          schoolName: studentDraft.school,
+          guardianContact: studentDraft.guardianContact,
+        });
+      }
+    } catch {
+      // Non-fatal in preview environments without native SQLite
+    }
+    await commitToSqlite(targetStudentId);
+    await loadStudentTracker(targetStudentId);
     if (!activeUser) {
       setAuthenticatedUser({
-        uid: studentDraft?.studentId || 'local-student',
+        uid: targetStudentId,
         identifier,
         role: 'student',
         status: 'active',

@@ -81,3 +81,45 @@ export interface AuditLogRow {
   details_json: string | null;
   created_at: string;
 }
+
+export interface PeriodLogRow {
+  id: string;
+  student_id: string;
+  start_date: string;
+  duration_days: number;
+  flow: 'Light' | 'Normal' | 'Heavy';
+  pad_every_2hrs: number; // 0 | 1
+  large_clots: number; // 0 | 1
+  sudden_flooding: number; // 0 | 1
+  missed_90_days: number; // 0 | 1
+  missed_school_days: number; // 0 | 1 | 2+
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+  sync_status: SyncStatus;
+}
+
+export interface SymptomLogRow {
+  id: string;
+  student_id: string;
+  log_date: string;
+  symptoms_json: string;
+  cramps_severity: 'None' | 'Mild' | 'Moderate' | 'Severe';
+  iron_rich_food_today: 'Daily' | 'Weekly' | 'Rarely';
+  tea_after_meals: number; // 0 | 1
+  hemoglobin: number | null;
+  doctor_suggestion: string;
+  created_at: string;
+  updated_at: string;
+  sync_status: SyncStatus;
+}
+
+export interface StudentScreeningHistoryRow {
+  id: string;
+  student_id: string;
+  risk_level: 'Low' | 'Medium' | 'High';
+  contributing_factors: string[];
+  hemoglobin: number | null;
+  screened_on: string;
+  updated_at: string;
+}
