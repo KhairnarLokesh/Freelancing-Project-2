@@ -1,13 +1,14 @@
 export type SupportedLanguage = 'en' | 'hi' | 'mr';
 export type UserRole = 'teacher' | 'healthcare_worker' | 'student' | 'admin';
-export type RegisterableRole = 'teacher' | 'healthcare_worker' | 'student';
+export type RegisterableRole = 'teacher' | 'healthcare_worker';
 export type RiskLevel = 'Low' | 'Medium' | 'High';
 
 export type RootStackParamList = {
   Splash: undefined;
   LanguageSelection: undefined;
   Welcome: undefined;
-  Login: undefined;
+  LoginRoleSelection: undefined;
+  Login: { role?: UserRole } | undefined;
   RoleSelection: undefined;
   TeacherRegistration: undefined;
   HealthcareRegistration: undefined;

@@ -31,15 +31,20 @@ export const PreInfoCompleteScreen: React.FC<Props> = ({ navigation }) => {
     const identifier =
       studentDraft?.fullName || activeUser?.identifier || 'Student';
     let targetStudentId =
-      studentDraft?.studentId || activeUser?.uid || identifier;
+      activeUser?.studentRecordId ||
+      studentDraft?.studentId ||
+      activeUser?.uid ||
+      identifier;
     try {
       await initDatabase();
       if (studentDraft) {
         targetStudentId = await studentTrackerRepo.upsertStudentFromOnboarding({
-          externalId: studentDraft.studentId,
+          id: activeUser?.studentRecordId ?? undefined,
+          externalId: studentDraft.studentId || activeUser?.uid || '1001',
           fullName: studentDraft.fullName,
-          classSection: studentDraft.classSection,
-          schoolName: studentDraft.school,
+          classSection: studentDraft.classSection || '8-B',
+          schoolName:
+            studentDraft.school || activeUser?.schoolName || 'Z.P. High School',
           guardianContact: studentDraft.guardianContact,
         });
       }

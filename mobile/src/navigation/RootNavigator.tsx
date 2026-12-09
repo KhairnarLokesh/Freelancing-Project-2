@@ -5,6 +5,7 @@ import type { RootStackParamList } from '../types/navigation';
 import { SplashScreen } from '../screens/SplashScreen';
 import { LanguageSelectionScreen } from '../screens/LanguageSelectionScreen';
 import { WelcomeScreen } from '../screens/WelcomeScreen';
+import { LoginRoleSelectionScreen } from '../screens/LoginRoleSelectionScreen';
 import { LoginScreen } from '../screens/LoginScreen';
 import { RoleSelectionScreen } from '../screens/RoleSelectionScreen';
 import { TeacherRegistrationScreen } from '../screens/TeacherRegistrationScreen';
@@ -62,6 +63,10 @@ export const RootNavigator: React.FC = () => {
           component={LanguageSelectionScreen}
         />
         <Stack.Screen name="Welcome" component={WelcomeScreen} />
+        <Stack.Screen
+          name="LoginRoleSelection"
+          component={LoginRoleSelectionScreen}
+        />
         <Stack.Screen name="Login" component={LoginScreen} />
         <Stack.Screen name="RoleSelection" component={RoleSelectionScreen} />
         <Stack.Screen

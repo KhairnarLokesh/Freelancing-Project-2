@@ -3,7 +3,6 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useTranslation } from 'react-i18next';
 import {
   BookOpen,
-  GraduationCap,
   Info,
   Stethoscope,
 } from 'lucide-react-native';
@@ -20,7 +19,6 @@ type Props = NativeStackScreenProps<RootStackParamList, 'RoleSelection'>;
 const ROLE_OPTIONS: RegisterableRole[] = [
   'teacher',
   'healthcare_worker',
-  'student',
 ];
 
 function renderRoleIcon(role: RegisterableRole) {
@@ -29,8 +27,6 @@ function renderRoleIcon(role: RegisterableRole) {
       return <BookOpen size={20} color={colors.primaryDark} />;
     case 'healthcare_worker':
       return <Stethoscope size={20} color={colors.primaryDark} />;
-    case 'student':
-      return <GraduationCap size={20} color={colors.primaryDark} />;
   }
 }
 
@@ -46,9 +42,6 @@ export const RoleSelectionScreen: React.FC<Props> = ({ navigation }) => {
         break;
       case 'healthcare_worker':
         navigation.navigate('HealthcareRegistration');
-        break;
-      case 'student':
-        navigation.navigate('StudentRegistration');
         break;
     }
   };
@@ -78,6 +71,13 @@ export const RoleSelectionScreen: React.FC<Props> = ({ navigation }) => {
             leadingIcon={renderRoleIcon(role)}
           />
         ))}
+      </View>
+
+      <View style={styles.adminNotice}>
+        <Info size={16} color={colors.primaryDark} />
+        <Text style={styles.adminNoticeText}>
+          {t('roleSelection.studentTeacherNote')}
+        </Text>
       </View>
 
       <View style={styles.adminNotice}>

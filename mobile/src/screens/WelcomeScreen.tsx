@@ -47,7 +47,7 @@ export const WelcomeScreen: React.FC<Props> = ({ navigation }) => {
             testID="welcome-login-btn"
             label={t('welcome.login')}
             variant="filled"
-            onPress={() => navigation.navigate('Login')}
+            onPress={() => navigation.navigate('LoginRoleSelection')}
           />
           <PrimaryButton
             testID="welcome-register-btn"

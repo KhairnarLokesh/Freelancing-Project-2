@@ -26,7 +26,8 @@ jest.mock('@react-native-community/netinfo', () => ({
 jest.mock('firebase/app', () => ({
   getApps: jest.fn(() => [{ name: '[DEFAULT]' }]),
   getApp: jest.fn(() => ({ name: '[DEFAULT]' })),
-  initializeApp: jest.fn(() => ({ name: '[DEFAULT]' })),
+  initializeApp: jest.fn((_cfg, name) => ({ name: name || '[DEFAULT]' })),
+  deleteApp: jest.fn(async () => undefined),
 }));
 
 jest.mock('firebase/auth', () => {

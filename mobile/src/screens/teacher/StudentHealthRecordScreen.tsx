@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
+import { KeyRound } from 'lucide-react-native';
 import type { RootStackParamList } from '../../types/navigation';
 import { colors, radii, spacing } from '../../theme/tokens';
 import { BerryHeaderLayout } from '../../components/BerryHeaderLayout';
@@ -18,6 +19,12 @@ export const StudentHealthRecordScreen: React.FC<Props> = ({
   const rerunAssessment = useClinicalStore((s) => s.rerunAssessment);
   const generateReportForStudent = useClinicalStore(
     (s) => s.generateReportForStudent,
+  );
+  const lastProvisionedCredentials = useClinicalStore(
+    (s) => s.lastProvisionedCredentials,
+  );
+  const clearLastProvisionedCredentials = useClinicalStore(
+    (s) => s.clearLastProvisionedCredentials,
   );
 
   const student =
@@ -83,11 +90,42 @@ export const StudentHealthRecordScreen: React.FC<Props> = ({
         <View style={styles.profileInfo}>
           <Text style={styles.name}>{student.name}</Text>
           <Text style={styles.meta}>
-            Age {student.age} | Class {student.classSection}
+            Age {student.age} | Class {student.classSection} • {student.school}
           </Text>
         </View>
         <RiskBadge level={student.riskLevel} />
       </View>
+
+      {lastProvisionedCredentials &&
+      lastProvisionedCredentials.studentId === student.id ? (
+        <View style={styles.loginSlipCard}>
+          <View style={styles.slipHeader}>
+            <KeyRound size={16} color={colors.primaryDark} />
+            <Text style={styles.slipTitle}>Student Login Slip Created</Text>
+            <Pressable
+              testID="dismiss-login-slip-btn"
+              onPress={clearLastProvisionedCredentials}
+            >
+              <Text style={styles.slipDismiss}>Hide</Text>
+            </Pressable>
+          </View>
+          <Text style={styles.slipLine}>
+            Username:{' '}
+            <Text testID="provisioned-student-username" style={styles.slipBold}>
+              {lastProvisionedCredentials.username}
+            </Text>
+          </Text>
+          <Text style={styles.slipLine}>
+            Temporary PIN:{' '}
+            <Text testID="provisioned-student-pin" style={styles.slipBold}>
+              {lastProvisionedCredentials.pin}
+            </Text>
+          </Text>
+          <Text style={styles.slipHint}>
+            Share this Username &amp; PIN with {lastProvisionedCredentials.fullName} so she can sign in under Login → Student and complete her cycle info.
+          </Text>
+        </View>
+      ) : null}
 
       <View style={styles.detailCard}>
         <Text style={styles.sectionLabel}>Menstrual health</Text>
@@ -203,5 +241,46 @@ const styles = StyleSheet.create({
   },
   footerActions: {
     gap: spacing.sm + 2,
+  },
+  loginSlipCard: {
+    backgroundColor: colors.surfaceTinted,
+    borderRadius: radii.lg,
+    borderWidth: 1.5,
+    borderColor: colors.primary,
+    padding: spacing.md + 2,
+    gap: 5,
+  },
+  slipHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.xs + 2,
+    marginBottom: 2,
+  },
+  slipTitle: {
+    flex: 1,
+    fontSize: 13,
+    fontWeight: '800',
+    color: colors.primaryDark,
+    textTransform: 'uppercase',
+    letterSpacing: 0.3,
+  },
+  slipDismiss: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.primary,
+  },
+  slipLine: {
+    fontSize: 14,
+    color: colors.textPrimary,
+  },
+  slipBold: {
+    fontWeight: '800',
+    color: colors.primaryDark,
+  },
+  slipHint: {
+    marginTop: 2,
+    fontSize: 12,
+    lineHeight: 17,
+    color: colors.textSecondary,
   },
 });

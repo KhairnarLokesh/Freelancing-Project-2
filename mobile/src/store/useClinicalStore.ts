@@ -2,7 +2,13 @@ import { create } from 'zustand';
 import type { RiskLevel } from '../types/navigation';
 import { initDatabase } from '../db/database';
 import { clinicalRepo } from '../db/repositories/clinicalRepo';
+import { authService } from '../services/authService';
 import { syncService } from '../services/syncService';
+import { useAppStore } from './useAppStore';
+import {
+  generateDefaultStudentPin,
+  toStudentUsername,
+} from '../utils/authIdentifiers';
 import {
   studentTrackerRepo,
   type RecordPeriodInput,
@@ -47,6 +53,8 @@ export type {
 export interface StudentWizardDraft {
   name: string;
   studentId: string;
+  studentUsername: string;
+  studentPin: string;
   age: string;
   className: string;
   section: string;
@@ -67,9 +75,19 @@ export interface StudentWizardDraft {
   lifestyleNotes: string;
 }
 
+export interface ProvisionedStudentCredentials {
+  studentId: string;
+  fullName: string;
+  username: string;
+  pin: string;
+  schoolName: string;
+}
+
 const DEFAULT_WIZARD_DRAFT: StudentWizardDraft = {
   name: '',
   studentId: '',
+  studentUsername: '',
+  studentPin: '',
   age: '',
   className: '',
   section: '',
@@ -215,8 +233,10 @@ interface ClinicalState {
   studentSymptomLogs: SymptomLogRow[];
   studentScreeningHistory: StudentScreeningHistoryRow[];
   wizardDraft: StudentWizardDraft;
+  lastProvisionedCredentials: ProvisionedStudentCredentials | null;
 
   hydrateFromDb: () => Promise<void>;
+  clearLastProvisionedCredentials: () => void;
   setActiveStudentId: (studentId: string | null) => void;
   loadStudentTracker: (studentId?: string) => Promise<StudentTrackerSnapshot | null>;
   recordStudentPeriod: (
@@ -231,7 +251,7 @@ interface ClinicalState {
     hemoglobin: number | null;
   }) => Promise<RiskLevel>;
   updateWizardDraft: (patch: Partial<StudentWizardDraft>) => void;
-  resetWizardDraft: () => void;
+  resetWizardDraft: (defaultSchool?: string) => void;
   saveWizardStudent: () => StudentRecord;
   rerunAssessment: (studentId: string) => RiskLevel;
   addFollowUpForStudent: (studentId: string) => void;
@@ -266,6 +286,10 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
   studentSymptomLogs: [],
   studentScreeningHistory: [],
   wizardDraft: { ...DEFAULT_WIZARD_DRAFT },
+  lastProvisionedCredentials: null,
+
+  clearLastProvisionedCredentials: () =>
+    set({ lastProvisionedCredentials: null }),
 
   hydrateFromDb: async () => {
     try {
@@ -460,16 +484,28 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
       wizardDraft: { ...s.wizardDraft, ...patch },
     })),
 
-  resetWizardDraft: () =>
-    set((s) => ({
-      wizardDraft: {
-        ...DEFAULT_WIZARD_DRAFT,
-        studentId: String(1001 + s.students.length),
-      },
-    })),
+  resetWizardDraft: (defaultSchool) =>
+    set((s) => {
+      const activeUser = useAppStore.getState().activeUser;
+      const inheritedSchool =
+        defaultSchool ?? activeUser?.schoolName ?? activeUser?.schoolId ?? '';
+      return {
+        wizardDraft: {
+          ...DEFAULT_WIZARD_DRAFT,
+          studentId: String(1001 + s.students.length),
+          school: inheritedSchool,
+        },
+      };
+    }),
 
   saveWizardStudent: () => {
     const { wizardDraft, students, pendingSyncItems } = get();
+    const activeUser = useAppStore.getState().activeUser;
+    const inheritedSchool =
+      wizardDraft.school.trim() ||
+      activeUser?.schoolName ||
+      activeUser?.schoolId ||
+      'Z.P. High School';
     const parsedHb = wizardDraft.hemoglobin.trim()
       ? Number(wizardDraft.hemoglobin.trim())
       : null;
@@ -486,14 +522,27 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
 
     const externalId =
       wizardDraft.studentId.trim() || String(1070 + students.length);
+    const fullName = wizardDraft.name.trim() || 'New Student';
+    const guardianContact = wizardDraft.guardianContact.trim() || 'Not provided';
+    const username = (
+      wizardDraft.studentUsername.trim() || toStudentUsername(fullName, externalId)
+    )
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]/g, '');
+    const rawPin = wizardDraft.studentPin.trim();
+    const pin =
+      rawPin.length >= 6
+        ? rawPin
+        : generateDefaultStudentPin(guardianContact, externalId);
+
     const newStudent: StudentRecord = {
       id: generateUuidV4(),
       externalId,
-      name: wizardDraft.name.trim() || 'New Student',
+      name: fullName,
       age: Number(wizardDraft.age) || 14,
       classSection: `${wizardDraft.className.trim() || '8'}-${wizardDraft.section.trim() || 'B'}`,
-      school: wizardDraft.school.trim() || 'Z.P. High School',
-      guardianContact: wizardDraft.guardianContact.trim() || 'Not provided',
+      school: inheritedSchool,
+      guardianContact,
       lastPeriodDate: wizardDraft.lastPeriodDate.trim() || 'Not recorded',
       cycleLengthDays: Number(wizardDraft.cycleLengthDays) || 28,
       periodDurationDays: Number(wizardDraft.periodDurationDays) || 5,
@@ -515,6 +564,13 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
 
     set({
       students: [newStudent, ...students],
+      lastProvisionedCredentials: {
+        studentId: newStudent.id,
+        fullName: newStudent.name,
+        username,
+        pin,
+        schoolName: inheritedSchool,
+      },
       pendingSyncItems: [
         {
           id: generateUuidV4(),
@@ -526,12 +582,24 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
       wizardDraft: {
         ...DEFAULT_WIZARD_DRAFT,
         studentId: String(1066 + students.length),
+        school: inheritedSchool,
       },
     });
 
-    persistInBackground(() =>
-      clinicalRepo.saveStudentWithBaselineAndScreening(newStudent),
-    );
+    persistInBackground(async () => {
+      await clinicalRepo.saveStudentWithBaselineAndScreening(newStudent);
+      await authService.provisionStudentAccount({
+        fullName: newStudent.name,
+        studentId: newStudent.externalId,
+        username,
+        pin,
+        classSection: newStudent.classSection,
+        schoolName: inheritedSchool,
+        schoolId: activeUser?.schoolId,
+        guardianContact: newStudent.guardianContact,
+        studentRecordId: newStudent.id,
+      });
+    });
 
     return newStudent;
   },
