@@ -1,6 +1,6 @@
 import type { SQLiteAdapter } from './types';
 
-export const LATEST_SCHEMA_VERSION = 2;
+export const LATEST_SCHEMA_VERSION = 3;
 
 const SCHEMA_V1_SQL = `
 CREATE TABLE IF NOT EXISTS app_settings (
@@ -181,6 +181,25 @@ export async function runMigrations(db: SQLiteAdapter): Promise<number> {
 
         CREATE INDEX IF NOT EXISTS idx_period_logs_student ON period_logs(student_id, start_date);
         CREATE INDEX IF NOT EXISTS idx_symptom_logs_student ON symptom_logs(student_id, log_date);
+      `);
+      await db.execAsync(`PRAGMA user_version = 2;`);
+    });
+  }
+
+  if (currentVersion < 3) {
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(`
+        DELETE FROM menstrual_baselines
+        WHERE student_id IN (SELECT id FROM students WHERE created_by = 'seed');
+        DELETE FROM screenings
+        WHERE student_id IN (SELECT id FROM students WHERE created_by = 'seed');
+        DELETE FROM sync_outbox
+        WHERE entity_id IN (SELECT id FROM students WHERE created_by = 'seed')
+           OR entity_id IN ('u-1', 'u-2', 'u-3', 'u-4', 'u-5', 'fu-1', 'fu-2', 'fu-3', 'fu-4', 'rep-1', 'rep-2', 'rep-3');
+        DELETE FROM students WHERE created_by = 'seed';
+        DELETE FROM followups WHERE id IN ('fu-1', 'fu-2', 'fu-3', 'fu-4');
+        DELETE FROM health_reports WHERE id IN ('rep-1', 'rep-2', 'rep-3');
+        DELETE FROM managed_users WHERE id IN ('u-1', 'u-2', 'u-3', 'u-4', 'u-5');
       `);
       await db.execAsync(`PRAGMA user_version = ${LATEST_SCHEMA_VERSION};`);
     });

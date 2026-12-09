@@ -22,7 +22,7 @@ describe('Student Interactive Period & Symptom Tracker (Phase 2)', () => {
       'PRAGMA user_version;',
     );
     expect(versionRow?.user_version).toBe(LATEST_SCHEMA_VERSION);
-    expect(LATEST_SCHEMA_VERSION).toBe(2);
+    expect(LATEST_SCHEMA_VERSION).toBe(3);
 
     const studentId = await studentTrackerRepo.upsertStudentFromOnboarding(
       {

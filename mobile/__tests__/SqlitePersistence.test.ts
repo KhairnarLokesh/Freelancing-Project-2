@@ -1,5 +1,5 @@
 import { closeDatabase, initDatabase } from '../src/db/database';
-import { LATEST_SCHEMA_VERSION } from '../src/db/schema';
+import { LATEST_SCHEMA_VERSION, runMigrations } from '../src/db/schema';
 import { settingsRepo } from '../src/db/repositories/settingsRepo';
 import { sessionRepo } from '../src/db/repositories/sessionRepo';
 import { menstrualRepo } from '../src/db/repositories/menstrualRepo';
@@ -186,5 +186,38 @@ describe('SQLite Schema, Repositories & Store Persistence (01-02-PLAN)', () => {
     const snapshotSynced = await clinicalRepo.loadClinicalSnapshot(db);
     expect(snapshotSynced.pendingSyncItems.length).toBe(0);
     expect(snapshotSynced.lastSyncLabel).toBe('just now');
+  });
+
+  it('migrates v2 SQLite to v3 by purging legacy seeded students, users, followups, and reports while keeping real rows', async () => {
+    const db = await initDatabase();
+
+    // Simulate legacy v2 seeded rows plus one real record
+    await db.execAsync('PRAGMA user_version = 2;');
+    await db.runAsync(
+      `INSERT INTO students (id, external_id, full_name, age, class_section, school_name, guardian_contact, created_by, updated_at, sync_status)
+       VALUES ('seed-stu-1', '1042', 'Legacy Seed Student', 14, '8-B', 'Seed School', NULL, 'seed', '2026-12-01T00:00:00Z', 'synced'),
+              ('real-stu-1', '2001', 'Real Student', 15, '9-A', 'Real School', NULL, 'teacher', '2026-12-09T00:00:00Z', 'pending')`,
+    );
+    await db.runAsync(
+      `INSERT INTO managed_users (id, name, role, assignment, status, updated_at, sync_status)
+       VALUES ('u-1', 'Seed Teacher', 'Teacher', '8-B', 'Active', '2026-12-01T00:00:00Z', 'synced'),
+              ('real-uid-1', 'Real Teacher', 'Teacher', 'Pug', 'Pending', '2026-12-09T00:00:00Z', 'synced')`,
+    );
+    await db.runAsync(
+      `INSERT INTO followups (id, student_id, student_name, risk_level, action, due_date, status, notes_json, updated_at, sync_status)
+       VALUES ('fu-1', 'seed-stu-1', 'Legacy Seed Student', 'High', 'Refer', 'Due 12 Dec', 'Pending', '[]', '2026-12-01T00:00:00Z', 'synced')`,
+    );
+    await db.runAsync(
+      `INSERT INTO health_reports (id, title, subtitle, student_id, risk_level, created_at, summary_text, updated_at, sync_status)
+       VALUES ('rep-1', 'Legacy Report', 'Seed', 'seed-stu-1', 'Low', '05 Dec 2026', 'Text', '2026-12-01T00:00:00Z', 'synced')`,
+    );
+
+    await runMigrations(db);
+
+    const snapshot = await clinicalRepo.loadClinicalSnapshot(db);
+    expect(snapshot.students.map((s) => s.id)).toEqual(['real-stu-1']);
+    expect(snapshot.managedUsers.map((u) => u.id)).toEqual(['real-uid-1']);
+    expect(snapshot.followUps).toHaveLength(0);
+    expect(snapshot.reports).toHaveLength(0);
   });
 });

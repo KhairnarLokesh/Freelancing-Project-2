@@ -34,7 +34,7 @@ export const UserManagementScreen: React.FC = () => {
   );
 
   const [assignTargetId, setAssignTargetId] = useState<string | null>(null);
-  const [assignmentInput, setAssignmentInput] = useState('Z.P. High School (8-B, 9-A)');
+  const [assignmentInput, setAssignmentInput] = useState('');
   const [syncing, setSyncing] = useState(false);
   const [syncNotice, setSyncNotice] = useState<string | null>(null);
 
@@ -162,11 +162,9 @@ export const UserManagementScreen: React.FC = () => {
                     onPress={() => {
                       setAssignmentInput(
                         user.assignment &&
-                          user.assignment !== 'Awaiting assignment'
+                          !user.assignment.toLowerCase().startsWith('awaiting')
                           ? user.assignment
-                          : user.role === 'Teacher'
-                            ? '8-B, 9-A'
-                            : 'PHC Karjat',
+                          : '',
                       );
                       setAssignTargetId(user.id);
                     }}

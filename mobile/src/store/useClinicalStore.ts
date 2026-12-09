@@ -732,11 +732,15 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
   approveUser: (userId) => {
     const target = get().managedUsers.find((u) => u.id === userId);
     if (!target) return;
+    const hasExistingAssignment =
+      Boolean(target.assignment.trim()) &&
+      !target.assignment.toLowerCase().startsWith('awaiting');
     const updated: ManagedUser = {
       ...target,
       status: 'Active',
-      assignment:
-        target.role === 'Teacher' ? 'Z.P. High School (8-B)' : 'PHC Karjat',
+      assignment: hasExistingAssignment
+        ? target.assignment
+        : target.schoolId ?? 'Assigned',
     };
     set((state) => ({
       managedUsers: state.managedUsers.map((u) =>
