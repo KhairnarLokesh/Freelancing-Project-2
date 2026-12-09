@@ -279,7 +279,7 @@ describe('SakhiCare Full 30-Screen Flows (Zero Demo Shortcuts)', () => {
 
     await fireEvent.press(getByTestId('approve-user-uid-sunita'));
     await waitFor(() =>
-      expect(getByText('Teacher | Z.P. High School (8-B)')).toBeTruthy(),
+      expect(getByText('Teacher | Z.P. High School')).toBeTruthy(),
     );
   });
 });

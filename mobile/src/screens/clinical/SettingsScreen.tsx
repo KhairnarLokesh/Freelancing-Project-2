@@ -60,14 +60,14 @@ export const SettingsScreen: React.FC = () => {
           style={styles.row}
           onPress={() =>
             setInfoToast(
-              `Profile: ${activeUser?.identifier ?? 'Priya Deshmukh'}`,
+              `Profile: ${activeUser?.identifier ?? 'Not signed in'}`,
             )
           }
         >
           <Text style={styles.rowLabel}>Profile</Text>
           <View style={styles.rowRight}>
             <Text style={styles.rowValue}>
-              {activeUser?.identifier ?? 'Priya Deshmukh'}
+              {activeUser?.identifier ?? 'Not signed in'}
             </Text>
             <ChevronRight size={18} color={colors.textSecondary} />
           </View>
@@ -75,11 +75,17 @@ export const SettingsScreen: React.FC = () => {
 
         <Pressable
           style={styles.row}
-          onPress={() => setInfoToast('Assigned classes: 8-B, 9-A')}
+          onPress={() =>
+            setInfoToast(
+              `Assigned school: ${activeUser?.schoolId ?? 'Not assigned'}`,
+            )
+          }
         >
-          <Text style={styles.rowLabel}>Assigned classes</Text>
+          <Text style={styles.rowLabel}>Assigned school</Text>
           <View style={styles.rowRight}>
-            <Text style={styles.rowValue}>8-B, 9-A</Text>
+            <Text style={styles.rowValue}>
+              {activeUser?.schoolId ?? 'Not assigned'}
+            </Text>
             <ChevronRight size={18} color={colors.textSecondary} />
           </View>
         </Pressable>
