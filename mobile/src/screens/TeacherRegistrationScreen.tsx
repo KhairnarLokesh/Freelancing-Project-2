@@ -55,6 +55,7 @@ export const TeacherRegistrationScreen: React.FC<Props> = ({ navigation }) => {
       role: 'teacher',
       status: res.profile.status,
       schoolId: res.profile.schoolId,
+      schoolName: res.profile.schoolName ?? school.trim(),
     });
 
     navigation.reset({

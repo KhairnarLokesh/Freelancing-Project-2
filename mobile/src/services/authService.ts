@@ -7,10 +7,23 @@ import {
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import type { UserRole } from '../types/navigation';
 import { initDatabase } from '../db/database';
+import { localAccountsRepo } from '../db/repositories/localAccountsRepo';
 import { sessionRepo } from '../db/repositories/sessionRepo';
 import { settingsRepo } from '../db/repositories/settingsRepo';
 import { generateUuidV4, nowIsoUtc } from '../db/types';
-import { getFirebaseAuth, getFirebaseDb } from './firebase';
+import {
+  isValidEmail,
+  normalizePhone,
+  studentUsernameToEmail,
+  toStudentUsername,
+} from '../utils/authIdentifiers';
+import {
+  disposeProvisionerApp,
+  getFirebaseAuth,
+  getFirebaseDb,
+  getProvisionerInstances,
+  stripUndefined,
+} from './firebase';
 
 export type AccountApprovalStatus = 'pending' | 'active' | 'blocked';
 
@@ -19,6 +32,8 @@ export interface RemoteUserProfile {
   email: string;
   fullName: string;
   mobile?: string;
+  username?: string;
+  studentRecordId?: string;
   role: UserRole;
   status: AccountApprovalStatus;
   schoolId: string | null;
@@ -43,6 +58,22 @@ export type AuthResult =
       error: string;
     };
 
+export interface ProvisionStudentResult {
+  ok: true;
+  uid: string;
+  username: string;
+  authEmail: string;
+  pin: string;
+  provisionedOnline: boolean;
+}
+
+const ROLE_LABELS: Record<UserRole, string> = {
+  student: 'Student',
+  teacher: 'Teacher',
+  healthcare_worker: 'Healthcare Worker',
+  admin: 'Administrator',
+};
+
 export function toSchoolId(name: string): string {
   const slug = name
     .trim()
@@ -50,13 +81,6 @@ export function toSchoolId(name: string): string {
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
   return slug || 'zp-high-school';
-}
-
-/** Removes keys with `undefined` values because Firestore rejects `undefined` in `setDoc()`. */
-function stripUndefined<T extends object>(obj: T): Partial<T> {
-  return Object.fromEntries(
-    Object.entries(obj).filter(([, value]) => value !== undefined),
-  ) as Partial<T>;
 }
 
 function inferRoleFromEmail(email: string): UserRole {
@@ -75,13 +99,13 @@ function mapFirebaseAuthError(err: unknown): string {
     case 'auth/invalid-credential':
     case 'auth/wrong-password':
     case 'auth/user-not-found':
-      return 'Invalid email or password.';
+      return 'Invalid login ID or password.';
     case 'auth/email-already-in-use':
-      return 'An account with this email already exists.';
+      return 'An account with this ID or email already exists.';
     case 'auth/weak-password':
-      return 'Password must be at least 6 characters.';
+      return 'Password / PIN must be at least 6 characters.';
     case 'auth/invalid-email':
-      return 'Please enter a valid email address.';
+      return 'Please enter a valid email address or student username.';
     case 'auth/network-request-failed':
       return 'Network unavailable. Check your connection or use your cached offline account.';
     default:
@@ -94,11 +118,97 @@ export const authService = {
     identifier: string;
     password: string;
     isOffline: boolean;
+    expectedRole?: UserRole;
   }): Promise<AuthResult> {
     const cleanId = params.identifier.trim();
+    const { expectedRole } = params;
     await initDatabase();
 
+    // Validate email format early for staff roles (unless a cached account matches)
+    const localLookup = await localAccountsRepo.findByLoginInput({
+      identifier: cleanId,
+      role: expectedRole,
+    });
+    if (localLookup.kind === 'ambiguous') {
+      return {
+        ok: false,
+        error:
+          'Multiple students share this mobile number. Please enter your unique Student Username (e.g., ananya1042).',
+      };
+    }
+
+    if (
+      expectedRole &&
+      expectedRole !== 'student' &&
+      !isValidEmail(cleanId) &&
+      localLookup.kind !== 'found'
+    ) {
+      return {
+        ok: false,
+        error: `Please enter a valid ${ROLE_LABELS[expectedRole]} email address.`,
+      };
+    }
+
     if (params.isOffline) {
+      if (localLookup.kind === 'found') {
+        const acct = localLookup.account;
+        if (acct.offline_pin_hash) {
+          const pinOk = await localAccountsRepo.verifyAccountPin(
+            acct,
+            params.password,
+          );
+          if (!pinOk) {
+            return {
+              ok: false,
+              error: 'Incorrect password or PIN for offline account.',
+            };
+          }
+        }
+        if (acct.status === 'blocked') {
+          return {
+            ok: false,
+            error: 'Your account has been suspended by an administrator.',
+          };
+        }
+        const role = acct.role as UserRole;
+        if (expectedRole && role !== expectedRole) {
+          return {
+            ok: false,
+            error: `This account belongs to ${ROLE_LABELS[role]}. Go back and select ${ROLE_LABELS[role]}.`,
+          };
+        }
+
+        await sessionRepo.saveSession({
+          uid: acct.uid,
+          identifier: acct.username ?? acct.auth_email,
+          role,
+          schoolId: acct.school_id,
+          status: acct.status,
+          offlinePin: params.password,
+        });
+
+        return {
+          ok: true,
+          source: 'offline_cache',
+          profile: {
+            uid: acct.uid,
+            email: acct.auth_email,
+            username: acct.username ?? undefined,
+            fullName: acct.full_name,
+            mobile: acct.phone_normalized ?? undefined,
+            studentId: acct.external_id ?? undefined,
+            studentRecordId: acct.student_record_id ?? undefined,
+            role,
+            status: acct.status as AccountApprovalStatus,
+            schoolId: acct.school_id,
+            schoolName: acct.school_name ?? undefined,
+            assignedClasses: [],
+            assignedSchools: [],
+            updatedAt: acct.updated_at,
+          },
+        };
+      }
+
       const cached = await sessionRepo.getActiveSession();
       if (
         cached &&
@@ -119,6 +229,13 @@ export const authService = {
             error: 'Your account has been suspended by an administrator.',
           };
         }
+        const cachedRole = cached.role as UserRole;
+        if (expectedRole && cachedRole !== expectedRole) {
+          return {
+            ok: false,
+            error: `This account belongs to ${ROLE_LABELS[cachedRole]}. Go back and select ${ROLE_LABELS[cachedRole]}.`,
+          };
+        }
         return {
           ok: true,
           source: 'offline_cache',
@@ -126,7 +243,7 @@ export const authService = {
             uid: cached.uid,
             email: cached.identifier,
             fullName: cached.identifier,
-            role: cached.role as UserRole,
+            role: cachedRole,
             status: cached.status as AccountApprovalStatus,
             schoolId: cached.school_id,
             assignedClasses: [],
@@ -135,11 +252,32 @@ export const authService = {
           },
         };
       }
+
       return {
         ok: false,
         error:
-          'Offline mode: Only your last signed-in account can log in without internet. Connect to sign in.',
+          expectedRole === 'student'
+            ? 'Offline mode: Ask your Teacher to add you on this device first, or connect once to sign in.'
+            : 'Offline mode: Only previously signed-in accounts can log in without internet.',
       };
+    }
+
+    // Online path: resolve student username/phone -> auth email cleanly
+    let loginEmail = cleanId;
+    if (localLookup.kind === 'found') {
+      loginEmail = localLookup.account.auth_email;
+    } else if (expectedRole === 'student' && !cleanId.includes('@')) {
+      const digitsOnly = normalizePhone(cleanId);
+      // If user typed a pure 10-digit phone number that wasn't cached locally yet,
+      // reject clearly rather than generating an invalid random email guess.
+      if (digitsOnly.length >= 10 && digitsOnly === cleanId.replace(/[\s+\-()]/g, '')) {
+        return {
+          ok: false,
+          error:
+            'No local student matched this mobile number yet. Enter your Student Username (e.g., ananya1042) to sign in.',
+        };
+      }
+      loginEmail = studentUsernameToEmail(cleanId);
     }
 
     try {
@@ -149,7 +287,7 @@ export const authService = {
       try {
         cred = await signInWithEmailAndPassword(
           auth,
-          cleanId,
+          loginEmail,
           params.password,
         );
       } catch (signInErr) {
@@ -164,13 +302,8 @@ export const authService = {
         ) {
           const pending = JSON.parse(pendingRaw) as {
             email?: string;
-            fullName?: string;
-            mobile?: string;
-            role?: 'teacher' | 'healthcare_worker';
-            staffId?: string;
-            schoolOrOrg?: string;
           };
-          if (pending.email?.toLowerCase() === cleanId.toLowerCase()) {
+          if (pending.email?.toLowerCase() === loginEmail.toLowerCase()) {
             const pinOk = await sessionRepo.verifySessionPin(params.password);
             if (pinOk) {
               return this.syncPendingOfflineRegistration(params.password);
@@ -179,6 +312,7 @@ export const authService = {
         }
         throw signInErr;
       }
+
       const uid = cred.user.uid;
       const userSnap = await getDoc(doc(db, 'users', uid));
 
@@ -187,10 +321,13 @@ export const authService = {
         const data = userSnap.data() as Partial<RemoteUserProfile>;
         profile = {
           uid,
-          email: data.email ?? cleanId,
-          fullName: data.fullName ?? cleanId,
+          email: data.email ?? loginEmail,
+          fullName: data.fullName ?? loginEmail,
           mobile: data.mobile,
-          role: (data.role as UserRole) ?? inferRoleFromEmail(cleanId),
+          username: data.username,
+          studentId: data.studentId,
+          studentRecordId: data.studentRecordId,
+          role: (data.role as UserRole) ?? inferRoleFromEmail(loginEmail),
           status: (data.status as AccountApprovalStatus) ?? 'pending',
           schoolId: data.schoolId ?? null,
           schoolName: data.schoolName,
@@ -200,19 +337,30 @@ export const authService = {
           updatedAt: data.updatedAt ?? nowIsoUtc(),
         };
       } else {
-        const inferredRole = inferRoleFromEmail(cleanId);
+        const inferredRole = expectedRole ?? inferRoleFromEmail(loginEmail);
         profile = {
           uid,
-          email: cleanId,
-          fullName: cleanId,
+          email: loginEmail,
+          fullName: loginEmail,
           role: inferredRole,
-          status: inferredRole === 'student' || inferredRole === 'admin' ? 'active' : 'pending',
+          status:
+            inferredRole === 'student' || inferredRole === 'admin'
+              ? 'active'
+              : 'pending',
           schoolId: 'zp-high-school',
           assignedClasses: [],
           assignedSchools: [],
           updatedAt: nowIsoUtc(),
         };
         await setDoc(doc(db, 'users', uid), stripUndefined(profile));
+      }
+
+      if (expectedRole && profile.role !== expectedRole) {
+        await signOut(auth);
+        return {
+          ok: false,
+          error: `This account belongs to ${ROLE_LABELS[profile.role]}. Go back and select ${ROLE_LABELS[profile.role]}.`,
+        };
       }
 
       if (profile.status === 'blocked') {
@@ -223,13 +371,37 @@ export const authService = {
         };
       }
 
+      const sessionIdentifier = profile.username ?? profile.email;
       await sessionRepo.saveSession({
         uid: profile.uid,
-        identifier: profile.email,
+        identifier: sessionIdentifier,
         role: profile.role,
         schoolId: profile.schoolId,
         status: profile.status,
         offlinePin: params.password,
+      });
+
+      await localAccountsRepo.upsertAccount({
+        uid: profile.uid,
+        authEmail: profile.email,
+        username:
+          profile.username ??
+          (profile.role === 'student'
+            ? profile.email.split('@')[0]
+            : undefined),
+        phone: profile.mobile,
+        externalId: profile.studentId ?? profile.staffId,
+        fullName: profile.fullName,
+        role: profile.role,
+        schoolId: profile.schoolId,
+        schoolName: profile.schoolName ?? profile.organization,
+        status: profile.status,
+        offlinePin: params.password,
+        studentRecordId:
+          profile.studentRecordId ??
+          (localLookup.kind === 'found'
+            ? localLookup.account.student_record_id
+            : undefined),
       });
 
       return { ok: true, profile, source: 'firebase' };
@@ -264,12 +436,9 @@ export const authService = {
         role: params.role,
         status: 'pending',
         schoolId,
-        schoolName:
-          params.role === 'teacher' ? params.schoolOrOrg.trim() : undefined,
-        organization:
-          params.role === 'healthcare_worker'
-            ? params.schoolOrOrg.trim()
-            : undefined,
+        ...(params.role === 'teacher'
+          ? { schoolName: params.schoolOrOrg.trim() }
+          : { organization: params.schoolOrOrg.trim() }),
         assignedClasses: [],
         assignedSchools: [],
         staffId: params.staffId.trim(),
@@ -283,6 +452,19 @@ export const authService = {
         schoolId,
         status: 'pending',
         offlinePin: params.password,
+      });
+      await localAccountsRepo.upsertAccount({
+        uid: localUid,
+        authEmail: offlineProfile.email,
+        phone: offlineProfile.mobile,
+        externalId: offlineProfile.staffId,
+        fullName: offlineProfile.fullName,
+        role: params.role,
+        schoolId,
+        schoolName: params.schoolOrOrg.trim(),
+        status: 'pending',
+        offlinePin: params.password,
+        pendingFirebaseProvision: true,
       });
       await settingsRepo.setSetting(
         'pending_offline_registration',
@@ -316,6 +498,7 @@ export const authService = {
         params.password,
       );
       const uid = cred.user.uid;
+      const derivedSchoolId = toSchoolId(params.schoolOrOrg);
 
       const profile: RemoteUserProfile = {
         uid,
@@ -325,12 +508,9 @@ export const authService = {
         role: params.role,
         status: 'pending', // Enforced by Firestore Security Rules
         schoolId: null,
-        schoolName:
-          params.role === 'teacher' ? params.schoolOrOrg.trim() : undefined,
-        organization:
-          params.role === 'healthcare_worker'
-            ? params.schoolOrOrg.trim()
-            : undefined,
+        ...(params.role === 'teacher'
+          ? { schoolName: params.schoolOrOrg.trim() }
+          : { organization: params.schoolOrOrg.trim() }),
         assignedClasses: [],
         assignedSchools: [],
         staffId: params.staffId.trim(),
@@ -342,7 +522,19 @@ export const authService = {
         uid,
         identifier: profile.email,
         role: profile.role,
-        schoolId: null,
+        schoolId: derivedSchoolId,
+        status: 'pending',
+        offlinePin: params.password,
+      });
+      await localAccountsRepo.upsertAccount({
+        uid,
+        authEmail: profile.email,
+        phone: profile.mobile,
+        externalId: profile.staffId,
+        fullName: profile.fullName,
+        role: profile.role,
+        schoolId: derivedSchoolId,
+        schoolName: params.schoolOrOrg.trim(),
         status: 'pending',
         offlinePin: params.password,
       });
@@ -357,6 +549,104 @@ export const authService = {
     }
   },
 
+  /**
+   * Teacher-led Student Credential Provisioning:
+   * - Creates SQLite `local_accounts` row so student can immediately log in offline
+   *   via Username (`ananya1042`) or Mobile Number.
+   * - When online, creates her Firebase Auth + `/users/{uid}` doc using a secondary
+   *   Firebase App instance so the active Teacher session is NEVER interrupted.
+   */
+  async provisionStudentAccount(params: {
+    fullName: string;
+    studentId: string;
+    username?: string;
+    pin: string;
+    classSection: string;
+    schoolName: string;
+    schoolId?: string | null;
+    guardianContact: string;
+    studentRecordId: string;
+  }): Promise<ProvisionStudentResult> {
+    await initDatabase();
+    const cleanUsername = (
+      params.username?.trim() ||
+      toStudentUsername(params.fullName, params.studentId)
+    )
+      .toLowerCase()
+      .replace(/[^a-z0-9._-]/g, '');
+    const authEmail = studentUsernameToEmail(cleanUsername);
+    const resolvedSchoolId = params.schoolId || toSchoolId(params.schoolName);
+    const now = nowIsoUtc();
+
+    let uid = generateUuidV4();
+    let provisionedOnline = false;
+
+    const net = await NetInfo.fetch();
+    const online = Boolean(net.isConnected && net.isInternetReachable !== false);
+
+    if (online) {
+      const { app: provApp, auth: provAuth, db: provDb } =
+        getProvisionerInstances();
+      try {
+        const cred = await createUserWithEmailAndPassword(
+          provAuth,
+          authEmail,
+          params.pin,
+        );
+        uid = cred.user.uid;
+        const profile: RemoteUserProfile = {
+          uid,
+          email: authEmail,
+          username: cleanUsername,
+          fullName: params.fullName.trim(),
+          mobile: normalizePhone(params.guardianContact) || params.guardianContact.trim(),
+          role: 'student',
+          status: 'active',
+          schoolId: resolvedSchoolId,
+          schoolName: params.schoolName.trim(),
+          assignedClasses: [params.classSection.trim()],
+          assignedSchools: [resolvedSchoolId],
+          studentId: params.studentId.trim(),
+          studentRecordId: params.studentRecordId,
+          classSection: params.classSection.trim(),
+          updatedAt: now,
+        };
+        await setDoc(doc(provDb, 'users', uid), stripUndefined(profile));
+        await signOut(provAuth);
+        provisionedOnline = true;
+      } catch {
+        // Offline / already exists / network error: local SQLite credential still succeeds
+      } finally {
+        await disposeProvisionerApp(provApp);
+      }
+    }
+
+    await localAccountsRepo.upsertAccount({
+      uid,
+      authEmail,
+      username: cleanUsername,
+      phone: params.guardianContact,
+      externalId: params.studentId,
+      fullName: params.fullName.trim(),
+      role: 'student',
+      schoolId: resolvedSchoolId,
+      schoolName: params.schoolName.trim(),
+      status: 'active',
+      offlinePin: params.pin,
+      studentRecordId: params.studentRecordId,
+      pendingFirebaseProvision: !provisionedOnline,
+    });
+
+    return {
+      ok: true,
+      uid,
+      username: cleanUsername,
+      authEmail,
+      pin: params.pin,
+      provisionedOnline,
+    };
+  },
+
   async registerStudentUser(params: {
     fullName: string;
     studentId: string;
@@ -366,11 +656,8 @@ export const authService = {
     password: string;
   }): Promise<AuthResult> {
     await initDatabase();
-    const safeId = params.studentId
-      .trim()
-      .toLowerCase()
-      .replace(/[^a-z0-9]/g, '');
-    const authEmail = `${safeId || 'student'}@student.sakhicare.in`;
+    const username = toStudentUsername(params.fullName, params.studentId);
+    const authEmail = studentUsernameToEmail(username);
     const schoolId = toSchoolId(params.school);
 
     const net = await NetInfo.fetch();
@@ -382,8 +669,9 @@ export const authService = {
       const offlineProfile: RemoteUserProfile = {
         uid,
         email: authEmail,
+        username,
         fullName: params.fullName.trim(),
-        mobile: params.guardianContact.trim(),
+        mobile: normalizePhone(params.guardianContact) || params.guardianContact.trim(),
         role: 'student',
         status: 'active',
         schoolId,
@@ -396,11 +684,25 @@ export const authService = {
       };
       await sessionRepo.saveSession({
         uid,
-        identifier: offlineProfile.fullName,
+        identifier: username,
         role: 'student',
         schoolId,
         status: 'active',
         offlinePin: params.password,
+      });
+      await localAccountsRepo.upsertAccount({
+        uid,
+        authEmail,
+        username,
+        phone: params.guardianContact,
+        externalId: params.studentId,
+        fullName: params.fullName.trim(),
+        role: 'student',
+        schoolId,
+        schoolName: params.school.trim(),
+        status: 'active',
+        offlinePin: params.password,
+        pendingFirebaseProvision: true,
       });
       return { ok: true, profile: offlineProfile, source: 'offline_cache' };
     };
@@ -423,8 +725,9 @@ export const authService = {
       const profile: RemoteUserProfile = {
         uid,
         email: authEmail,
+        username,
         fullName: params.fullName.trim(),
-        mobile: params.guardianContact.trim(),
+        mobile: normalizePhone(params.guardianContact) || params.guardianContact.trim(),
         role: 'student',
         status: 'active',
         schoolId,
@@ -439,9 +742,22 @@ export const authService = {
       await setDoc(doc(db, 'users', uid), stripUndefined(profile));
       await sessionRepo.saveSession({
         uid,
-        identifier: profile.fullName,
+        identifier: username,
         role: 'student',
         schoolId,
+        status: 'active',
+        offlinePin: params.password,
+      });
+      await localAccountsRepo.upsertAccount({
+        uid,
+        authEmail,
+        username,
+        phone: params.guardianContact,
+        externalId: params.studentId,
+        fullName: params.fullName.trim(),
+        role: 'student',
+        schoolId,
+        schoolName: params.school.trim(),
         status: 'active',
         offlinePin: params.password,
       });

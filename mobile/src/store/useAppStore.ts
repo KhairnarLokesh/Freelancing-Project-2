@@ -6,6 +6,7 @@ import type {
 } from '../types/navigation';
 import { initDatabase } from '../db/database';
 import { settingsRepo } from '../db/repositories/settingsRepo';
+import { localAccountsRepo } from '../db/repositories/localAccountsRepo';
 import { sessionRepo } from '../db/repositories/sessionRepo';
 
 export interface ActiveUserSession {
@@ -14,6 +15,8 @@ export interface ActiveUserSession {
   role: UserRole;
   status: string;
   schoolId?: string | null;
+  schoolName?: string | null;
+  studentRecordId?: string | null;
 }
 
 interface AppState {
@@ -47,6 +50,9 @@ export const useAppStore = create<AppState>((set) => ({
         settingsRepo.getLanguageCode(),
         sessionRepo.getActiveSession(),
       ]);
+      const savedLocal = savedSession
+        ? await localAccountsRepo.getByUid(savedSession.uid).catch(() => null)
+        : null;
 
       const resolvedLang: SupportedLanguage = savedLang ?? 'en';
       set({
@@ -60,6 +66,8 @@ export const useAppStore = create<AppState>((set) => ({
               role: savedSession.role as UserRole,
               status: savedSession.status,
               schoolId: savedSession.school_id,
+              schoolName: savedLocal?.school_name ?? null,
+              studentRecordId: savedLocal?.student_record_id ?? null,
             }
           : null,
       });

@@ -190,24 +190,63 @@ describe('SakhiCare Full 30-Screen Flows (Zero Demo Shortcuts)', () => {
     await waitFor(() => expect(getByText('High-Risk Students')).toBeTruthy());
   });
 
-  it('runs Student-only Pre-Info P1-P4 and enters Student Dashboard + Know More', async () => {
+  it('logs in a Teacher-provisioned Student under Login -> Student, completes Pre-Info P1-P4, and opens Student Dashboard + Know More', async () => {
+    const { initDatabase } = require('../src/db/database');
+    const { localAccountsRepo } = require('../src/db/repositories/localAccountsRepo');
+    await initDatabase();
+
+    mockDocs.set('users/uid-ananya1042@student.sakhicare.in', {
+      uid: 'uid-ananya1042@student.sakhicare.in',
+      email: 'ananya1042@student.sakhicare.in',
+      username: 'ananya1042',
+      fullName: 'Ananya Patil',
+      mobile: '9823012345',
+      studentId: '1042',
+      classSection: '8-B',
+      schoolId: 'zp-high-school',
+      schoolName: 'Z.P. High School',
+      role: 'student',
+      status: 'active',
+      assignedClasses: ['8-B'],
+      assignedSchools: ['zp-high-school'],
+      updatedAt: '2026-12-09T00:00:00.000Z',
+    });
+
+    await localAccountsRepo.upsertAccount({
+      uid: 'uid-ananya1042@student.sakhicare.in',
+      authEmail: 'ananya1042@student.sakhicare.in',
+      username: 'ananya1042',
+      phone: '+91 9823012345',
+      externalId: '1042',
+      fullName: 'Ananya Patil',
+      role: 'student',
+      schoolId: 'zp-high-school',
+      schoolName: 'Z.P. High School',
+      status: 'active',
+      offlinePin: '123456',
+    });
+
     const { getByText, getByTestId } = await render(<App />);
 
-    await navigateToRoleSelection(getByText, getByTestId);
-    await fireEvent.press(getByTestId('role-option-student'));
-    await fireEvent.press(getByTestId('role-continue-btn'));
+    await fireEvent.press(getByTestId('splash-container'));
+    await waitFor(() => expect(getByText('Choose your language')).toBeTruthy());
+    await fireEvent.press(getByTestId('language-continue-btn'));
+    await waitFor(() => expect(getByText('Welcome to SakhiCare')).toBeTruthy());
 
-    await waitFor(() => expect(getByText('Student Registration')).toBeTruthy());
-    await fireEvent.changeText(getByTestId('student-full-name'), 'Ananya Patil');
-    await fireEvent.changeText(getByTestId('student-id'), '1042');
-    await fireEvent.changeText(getByTestId('student-class-section'), '8-B');
-    await fireEvent.changeText(getByTestId('student-school'), 'Z.P. High School');
-    await fireEvent.changeText(
-      getByTestId('student-guardian-contact'),
-      '+91 9823012345',
+    await fireEvent.press(getByTestId('welcome-login-btn'));
+    await waitFor(() => expect(getByText('Who is logging in?')).toBeTruthy());
+    await fireEvent.press(getByTestId('login-role-option-student'));
+    await fireEvent.press(getByTestId('login-role-continue-btn'));
+
+    await waitFor(() =>
+      expect(getByText('Student Username or Mobile')).toBeTruthy(),
     );
-    await fireEvent.changeText(getByTestId('student-password'), 'secret123');
-    await fireEvent.press(getByTestId('student-reg-submit-btn'));
+    await fireEvent.changeText(
+      getByTestId('login-identifier-input'),
+      'ananya1042',
+    );
+    await fireEvent.changeText(getByTestId('login-password-input'), '123456');
+    await fireEvent.press(getByTestId('login-submit-btn'));
 
     await waitFor(() =>
       expect(getByText('How long does your period usually last?')).toBeTruthy(),
@@ -230,7 +269,7 @@ describe('SakhiCare Full 30-Screen Flows (Zero Demo Shortcuts)', () => {
     ).toBeTruthy();
   });
 
-  it('supports Firebase Admin Login -> Admin Dashboard -> live Firestore User Management approval', async () => {
+  it('supports Firebase Admin Login via LoginRoleSelection -> Admin Dashboard -> live Firestore User Management approval', async () => {
     mockDocs.set('users/uid-admin@sakhicare.in', {
       uid: 'uid-admin@sakhicare.in',
       email: 'admin@sakhicare.in',
@@ -262,6 +301,10 @@ describe('SakhiCare Full 30-Screen Flows (Zero Demo Shortcuts)', () => {
     await fireEvent.press(getByTestId('language-continue-btn'));
     await waitFor(() => expect(getByText('Welcome to SakhiCare')).toBeTruthy());
     await fireEvent.press(getByTestId('welcome-login-btn'));
+
+    await waitFor(() => expect(getByText('Who is logging in?')).toBeTruthy());
+    await fireEvent.press(getByTestId('login-role-option-admin'));
+    await fireEvent.press(getByTestId('login-role-continue-btn'));
 
     await waitFor(() => expect(getByText('Welcome back')).toBeTruthy());
     await fireEvent.changeText(

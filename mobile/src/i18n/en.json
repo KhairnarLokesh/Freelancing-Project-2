@@ -53,18 +53,49 @@
     "loginButton": "Login",
     "newUserPrompt": "New to SakhiCare?",
     "registerLink": "Register",
-    "offlineNote": "Works offline. Your last signed-in account can log in without internet.",
-    "validationEmpty": "Enter your email and password to sign in.",
+    "changeRole": "Change role",
+    "studentEmailLabel": "Student Username or Mobile",
+    "studentEmailPlaceholder": "e.g. ananya1042 or 98xxxxxx45",
+    "studentPinLabel": "Student PIN / Password",
+    "studentPinPlaceholder": "6-digit PIN or password",
+    "staffEmailLabel": "Work Email",
+    "staffEmailPlaceholder": "name@school.in",
+    "offlineNote": "Works offline. Previously signed-in or teacher-added accounts can log in without internet.",
+    "validationEmpty": "Enter your login ID and password to sign in.",
     "roles": {
       "teacher": "Teacher",
       "healthcare_worker": "Health Worker",
       "student": "Student",
-      "admin": "Admin"
+      "admin": "Administrator"
+    }
+  },
+  "loginRoleSelection": {
+    "title": "Who is logging in?",
+    "subtitle": "Choose your account type to sign in",
+    "continue": "Continue to Login",
+    "studentNote": "Students: Use the Student Username (e.g. ananya1042) and PIN shared by your Teacher.",
+    "roles": {
+      "student": {
+        "title": "Student",
+        "description": "Sign in with your Student Username & PIN"
+      },
+      "teacher": {
+        "title": "Teacher",
+        "description": "Sign in with your school email & password"
+      },
+      "healthcare_worker": {
+        "title": "Healthcare Worker",
+        "description": "Sign in with your PHC / organization email"
+      },
+      "admin": {
+        "title": "Administrator",
+        "description": "Sign in with your admin email & password"
+      }
     }
   },
   "roleSelection": {
     "title": "Who are you?",
-    "subtitle": "Select a role to register",
+    "subtitle": "Select a staff role to register",
     "roles": {
       "teacher": {
         "title": "Teacher",
@@ -79,6 +110,7 @@
         "description": "Personal dashboard (if enabled)"
       }
     },
+    "studentTeacherNote": "Students are registered by their Teacher and do not need to register here. Tap Login → Student with your Username & PIN.",
     "adminNote": "Admin accounts are created by an administrator, not by public registration.",
     "continue": "Continue"
   },

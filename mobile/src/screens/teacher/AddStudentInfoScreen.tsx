@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../../types/navigation';
@@ -6,14 +6,35 @@ import { colors, radii, spacing } from '../../theme/tokens';
 import { BerryHeaderLayout } from '../../components/BerryHeaderLayout';
 import { FormInput } from '../../components/FormInput';
 import { PrimaryButton } from '../../components/PrimaryButton';
+import { useAppStore } from '../../store/useAppStore';
 import { useClinicalStore } from '../../store/useClinicalStore';
+import {
+  generateDefaultStudentPin,
+  toStudentUsername,
+} from '../../utils/authIdentifiers';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'AddStudentInfo'>;
 
 export const AddStudentInfoScreen: React.FC<Props> = ({ navigation }) => {
+  const activeUser = useAppStore((s) => s.activeUser);
   const draft = useClinicalStore((s) => s.wizardDraft);
   const updateWizardDraft = useClinicalStore((s) => s.updateWizardDraft);
   const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    const inheritedSchool = activeUser?.schoolName || activeUser?.schoolId;
+    if (!draft.school.trim() && inheritedSchool) {
+      updateWizardDraft({ school: inheritedSchool });
+    }
+  }, [activeUser?.schoolName, activeUser?.schoolId, draft.school, updateWizardDraft]);
+
+  const suggestedUsername = draft.name.trim()
+    ? toStudentUsername(draft.name, draft.studentId || '1001')
+    : '';
+  const suggestedPin = generateDefaultStudentPin(
+    draft.guardianContact,
+    draft.studentId || '1001',
+  );
 
   const handleNext = () => {
     if (!draft.name.trim()) {
@@ -84,12 +105,13 @@ export const AddStudentInfoScreen: React.FC<Props> = ({ navigation }) => {
       </View>
 
       <FormInput
-        label="School"
+        label="School / College (inherited from Teacher)"
         value={draft.school}
         onChangeText={(school) => updateWizardDraft({ school })}
         placeholder="Z.P. High School"
       />
       <FormInput
+        testID="wizard-student-guardian"
         label="Parent / guardian contact"
         value={draft.guardianContact}
         onChangeText={(guardianContact) =>
@@ -98,6 +120,31 @@ export const AddStudentInfoScreen: React.FC<Props> = ({ navigation }) => {
         placeholder="+91 98xxxxxx45"
         keyboardType="phone-pad"
       />
+
+      <View style={styles.credentialsBox}>
+        <Text style={styles.credentialsTitle}>
+          Student Login Credentials (for Student App Login)
+        </Text>
+        <FormInput
+          testID="wizard-student-username"
+          label="Student Username (easy to remember)"
+          value={draft.studentUsername}
+          onChangeText={(studentUsername) =>
+            updateWizardDraft({ studentUsername })
+          }
+          placeholder={suggestedUsername || 'ananya1042'}
+          autoCapitalize="none"
+        />
+        <FormInput
+          testID="wizard-student-pin"
+          label="6-Digit Student PIN"
+          value={draft.studentPin}
+          onChangeText={(studentPin) => updateWizardDraft({ studentPin })}
+          placeholder={`Default: ${suggestedPin}`}
+          keyboardType="numeric"
+          autoCapitalize="none"
+        />
+      </View>
 
       {error ? (
         <View style={styles.errorBox}>
@@ -128,5 +175,20 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '600',
     color: colors.danger,
+  },
+  credentialsBox: {
+    backgroundColor: colors.surfaceTinted,
+    borderRadius: radii.lg,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    padding: spacing.md,
+    gap: spacing.sm,
+  },
+  credentialsTitle: {
+    fontSize: 12,
+    fontWeight: '800',
+    color: colors.primaryDark,
+    textTransform: 'uppercase',
+    letterSpacing: 0.3,
   },
 });

@@ -19,8 +19,10 @@ import { OfflineTopBar } from '../components/OfflineTopBar';
 import { PrimaryButton } from '../components/PrimaryButton';
 import { authService } from '../services/authService';
 import { syncService } from '../services/syncService';
+import { menstrualRepo } from '../db/repositories/menstrualRepo';
 import { useAppStore } from '../store/useAppStore';
 import { useClinicalStore } from '../store/useClinicalStore';
+import { usePreInfoStore } from '../store/usePreInfoStore';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Login'>;
 
@@ -34,11 +36,17 @@ const ROUTE_MAP: Record<
   admin: 'AdminTabs',
 };
 
-export const LoginScreen: React.FC<Props> = ({ navigation }) => {
+export const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
   const { t } = useTranslation();
+  const selectedRole: UserRole = route.params?.role ?? 'teacher';
+  const isStudentLogin = selectedRole === 'student';
+
   const isOffline = useAppStore((s) => s.isOffline);
   const setAuthenticatedUser = useAppStore((s) => s.setAuthenticatedUser);
   const hydrateFromDb = useClinicalStore((s) => s.hydrateFromDb);
+  const setActiveStudentId = useClinicalStore((s) => s.setActiveStudentId);
+  const loadStudentTracker = useClinicalStore((s) => s.loadStudentTracker);
+  const setStudentDraft = usePreInfoStore((s) => s.setStudentDraft);
 
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
@@ -59,6 +67,7 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
       identifier,
       password,
       isOffline,
+      expectedRole: selectedRole,
     });
     setSubmitting(false);
 
@@ -70,10 +79,12 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
     const { profile } = res;
     setAuthenticatedUser({
       uid: profile.uid,
-      identifier: profile.email,
+      identifier: profile.username ?? profile.email,
       role: profile.role,
       status: profile.status,
       schoolId: profile.schoolId,
+      schoolName: profile.schoolName ?? profile.organization ?? null,
+      studentRecordId: profile.studentRecordId ?? null,
     });
 
     if (
@@ -97,11 +108,56 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
       return;
     }
 
-    void hydrateFromDb().then(() => {
-      if (!isOffline) {
-        void syncService.syncOutboxWithFirestore();
+    await hydrateFromDb();
+    if (!isOffline) {
+      void syncService.syncOutboxWithFirestore();
+    }
+
+    if (profile.role === 'student') {
+      const allStudents = useClinicalStore.getState().students;
+      const matchedStudent =
+        (profile.studentRecordId
+          ? allStudents.find((s) => s.id === profile.studentRecordId)
+          : undefined) ??
+        (profile.studentId
+          ? allStudents.find((s) => s.externalId === profile.studentId)
+          : undefined) ??
+        allStudents.find(
+          (s) => s.name.toLowerCase() === profile.fullName.toLowerCase(),
+        );
+
+      const resolvedStudentRecordId =
+        matchedStudent?.id ?? profile.studentRecordId ?? profile.uid;
+
+      setActiveStudentId(resolvedStudentRecordId);
+      setStudentDraft({
+        fullName: matchedStudent?.name ?? profile.fullName,
+        studentId: matchedStudent?.externalId ?? profile.studentId ?? '',
+        classSection: matchedStudent?.classSection ?? profile.classSection ?? '',
+        school: matchedStudent?.school ?? profile.schoolName ?? '',
+        guardianContact:
+          matchedStudent?.guardianContact ?? profile.mobile ?? '',
+      });
+
+      const baseline = await menstrualRepo
+        .getLatestBaselineForStudent(resolvedStudentRecordId)
+        .catch(() => null);
+
+      if (!baseline) {
+        navigation.reset({
+          index: 0,
+          routes: [{ name: 'StudentPreInfoDuration' }],
+        });
+        return;
       }
-    });
+
+      await loadStudentTracker(resolvedStudentRecordId);
+      navigation.reset({
+        index: 0,
+        routes: [{ name: 'StudentTabs' }],
+      });
+      return;
+    }
 
     navigation.reset({
       index: 0,
@@ -123,13 +179,30 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
           <OfflineTopBar onBack={() => navigation.goBack()} />
 
           <View style={styles.header}>
+            <View style={styles.roleChipRow}>
+              <View style={styles.rolePill}>
+                <Text style={styles.rolePillText}>
+                  {t(`login.roles.${selectedRole}`)}
+                </Text>
+              </View>
+              <Pressable
+                testID="login-change-role-btn"
+                onPress={() => navigation.navigate('LoginRoleSelection')}
+              >
+                <Text style={styles.changeRoleLink}>{t('login.changeRole')}</Text>
+              </Pressable>
+            </View>
             <Text style={styles.title}>{t('login.title')}</Text>
             <Text style={styles.subtitle}>{t('login.subtitle')}</Text>
           </View>
 
           <View style={styles.form}>
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>{t('login.emailLabel')}</Text>
+              <Text style={styles.label}>
+                {isStudentLogin
+                  ? t('login.studentEmailLabel')
+                  : t('login.staffEmailLabel')}
+              </Text>
               <TextInput
                 testID="login-identifier-input"
                 style={styles.input}
@@ -138,16 +211,24 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
                   setIdentifier(text);
                   if (errorMessage) setErrorMessage(null);
                 }}
-                placeholder={t('login.emailPlaceholder')}
+                placeholder={
+                  isStudentLogin
+                    ? t('login.studentEmailPlaceholder')
+                    : t('login.staffEmailPlaceholder')
+                }
                 placeholderTextColor={colors.textMuted}
                 autoCapitalize="none"
-                keyboardType="email-address"
+                keyboardType={isStudentLogin ? 'default' : 'email-address'}
                 returnKeyType="next"
               />
             </View>
 
             <View style={styles.fieldGroup}>
-              <Text style={styles.label}>{t('login.passwordLabel')}</Text>
+              <Text style={styles.label}>
+                {isStudentLogin
+                  ? t('login.studentPinLabel')
+                  : t('login.passwordLabel')}
+              </Text>
               <View style={styles.passwordWrapper}>
                 <TextInput
                   testID="login-password-input"
@@ -157,7 +238,11 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
                     setPassword(text);
                     if (errorMessage) setErrorMessage(null);
                   }}
-                  placeholder={t('login.passwordPlaceholder')}
+                  placeholder={
+                    isStudentLogin
+                      ? t('login.studentPinPlaceholder')
+                      : t('login.passwordPlaceholder')
+                  }
                   placeholderTextColor={colors.textMuted}
                   secureTextEntry={!showPassword}
                   autoCapitalize="none"
@@ -208,15 +293,17 @@ export const LoginScreen: React.FC<Props> = ({ navigation }) => {
               onPress={() => void handleLogin()}
             />
 
-            <View style={styles.registerRow}>
-              <Text style={styles.registerPrompt}>{t('login.newUserPrompt')} </Text>
-              <Pressable
-                testID="login-register-link"
-                onPress={() => navigation.navigate('RoleSelection')}
-              >
-                <Text style={styles.registerLink}>{t('login.registerLink')}</Text>
-              </Pressable>
-            </View>
+            {selectedRole === 'teacher' || selectedRole === 'healthcare_worker' ? (
+              <View style={styles.registerRow}>
+                <Text style={styles.registerPrompt}>{t('login.newUserPrompt')} </Text>
+                <Pressable
+                  testID="login-register-link"
+                  onPress={() => navigation.navigate('RoleSelection')}
+                >
+                  <Text style={styles.registerLink}>{t('login.registerLink')}</Text>
+                </Pressable>
+              </View>
+            ) : null}
           </View>
 
           <View style={styles.bottomSection}>
@@ -248,6 +335,30 @@ const styles = StyleSheet.create({
   },
   header: {
     gap: spacing.xs,
+  },
+  roleChipRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: spacing.xs,
+  },
+  rolePill: {
+    backgroundColor: colors.surfaceTinted,
+    borderWidth: 1,
+    borderColor: colors.borderStrong,
+    borderRadius: radii.pill,
+    paddingHorizontal: spacing.md,
+    paddingVertical: 5,
+  },
+  rolePillText: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: colors.primaryDark,
+  },
+  changeRoleLink: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: colors.primary,
   },
   title: {
     fontSize: 26,

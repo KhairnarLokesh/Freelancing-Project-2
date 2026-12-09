@@ -64,6 +64,7 @@ export const PendingApprovalScreen: React.FC<Props> = ({
       role: res.profile.role,
       status: res.profile.status,
       schoolId: res.profile.schoolId,
+      schoolName: res.profile.schoolName ?? res.profile.organization ?? null,
     });
     setSyncPassword('');
     setStatusMessage(
@@ -89,6 +90,7 @@ export const PendingApprovalScreen: React.FC<Props> = ({
         role: res.profile.role,
         status: 'active',
         schoolId: res.profile.schoolId,
+        schoolName: res.profile.schoolName ?? res.profile.organization ?? null,
       });
       navigation.reset({
         index: 0,

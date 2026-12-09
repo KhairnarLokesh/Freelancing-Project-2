@@ -123,3 +123,20 @@ export interface StudentScreeningHistoryRow {
   screened_on: string;
   updated_at: string;
 }
+
+export interface LocalAccountRow {
+  uid: string;
+  auth_email: string;
+  username: string | null;
+  phone_normalized: string | null;
+  external_id: string | null;
+  full_name: string;
+  role: string;
+  school_id: string | null;
+  school_name: string | null;
+  status: string;
+  offline_pin_hash: string | null;
+  student_record_id: string | null;
+  pending_firebase_provision: number; // 0 | 1
+  updated_at: string;
+}
