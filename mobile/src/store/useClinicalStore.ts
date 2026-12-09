@@ -192,6 +192,26 @@ export function evaluateLocalRisk(draft: {
   return { riskLevel, contributingFactors: factors };
 }
 
+function formatTodayDisplay(): string {
+  const now = new Date();
+  const day = String(now.getDate()).padStart(2, '0');
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  return `${day} ${months[now.getMonth()] ?? 'Dec'} ${now.getFullYear()}`;
+}
+
 function persistInBackground(task: () => Promise<void>): void {
   void initDatabase()
     .then(task)
@@ -492,7 +512,7 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
       name: wizardDraft.name.trim() || 'New Student',
       age: Number(wizardDraft.age) || 14,
       classSection: `${wizardDraft.className.trim() || '8'}-${wizardDraft.section.trim() || 'B'}`,
-      school: wizardDraft.school.trim() || 'Z.P. High School',
+      school: wizardDraft.school.trim() || 'School not specified',
       guardianContact: wizardDraft.guardianContact.trim() || 'Not provided',
       lastPeriodDate: wizardDraft.lastPeriodDate.trim() || 'Not recorded',
       cycleLengthDays: Number(wizardDraft.cycleLengthDays) || 28,
@@ -510,7 +530,7 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
       lifestyleNotes: wizardDraft.lifestyleNotes.trim() || 'None',
       riskLevel,
       contributingFactors,
-      screenedOn: '07 Dec 2026',
+      screenedOn: formatTodayDisplay(),
     };
 
     set({
@@ -659,6 +679,7 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
       ? students.find((s) => s.id === studentId)
       : undefined;
 
+    const todayLabel = formatTodayDisplay();
     const newReport: HealthReportItem = student
       ? {
           id: generateUuidV4(),
@@ -666,14 +687,14 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
           subtitle: `Screened ${student.screenedOn}`,
           studentId: student.id,
           riskLevel: student.riskLevel,
-          createdAt: '07 Dec 2026',
+          createdAt: todayLabel,
           summaryText: `Student ID: ${student.externalId} | Class ${student.classSection} | ${student.school}\nMenstrual: Last period ${student.lastPeriodDate}, ${student.cycleLengthDays}d cycle, ${student.periodDurationDays}d duration, ${student.flow} flow\nSymptoms: ${student.reportedSymptoms.join(', ') || 'None'}\nNutrition: ${student.dietaryHabit} diet, iron-rich food ${student.ironIntake}\nHemoglobin: ${student.hemoglobin !== null ? `${student.hemoglobin} g/dL` : 'Not recorded'}\nRisk Category: ${student.riskLevel} Risk\nDisclaimer: Preliminary screening indicator only — not a medical diagnosis.`,
         }
       : {
           id: generateUuidV4(),
           title: 'School Screening Summary',
-          subtitle: 'Generated 07 Dec 2026',
-          createdAt: '07 Dec 2026',
+          subtitle: `Generated ${todayLabel}`,
+          createdAt: todayLabel,
           summaryText: `Total local student profiles: ${students.length}\nHigh Risk: ${students.filter((s) => s.riskLevel === 'High').length}\nMedium Risk: ${students.filter((s) => s.riskLevel === 'Medium').length}\nLow Risk: ${students.filter((s) => s.riskLevel === 'Low').length}\nDisclaimer: Preliminary screening summary only.`,
         };
 

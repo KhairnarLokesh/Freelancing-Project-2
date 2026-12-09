@@ -134,7 +134,7 @@ export const clinicalRepo = {
       lifestyleNotes: r.lifestyle_notes ?? 'None',
       riskLevel: (r.risk_level as RiskLevel) || 'Low',
       contributingFactors: safeParseArray(r.contributing_factors_json),
-      screenedOn: r.screened_on ?? '07 Dec 2026',
+      screenedOn: r.screened_on ?? 'Today',
     }));
 
     const followUpRows = await db.getAllAsync<{
@@ -726,7 +726,7 @@ export const clinicalRepo = {
             String(sc.lifestyleNotes ?? ''),
             String(sc.riskLevel ?? 'Low'),
             JSON.stringify(sc.contributingFactors ?? []),
-            String(sc.screenedOn ?? '07 Dec 2026'),
+            String(sc.screenedOn ?? 'Today'),
             String(sc.updatedAt ?? nowIsoUtc()),
           );
           merged += 1;
