@@ -34,23 +34,14 @@ export const SynchronizationStatusScreen: React.FC = () => {
       subtitle={`Offline first • Last sync: ${lastSyncLabel}`}
       onBack={() => navigation.goBack()}
       footer={
-        <View style={styles.footer}>
-          <PrimaryButton
-            testID="sync-now-btn"
-            label={syncing ? 'Syncing...' : 'Sync now'}
-            disabled={syncing}
-            onPress={() => void handleSyncNow()}
-          />
-          <Text style={styles.connectHint}>
-            Connect to Wi-Fi or mobile data to sync
-          </Text>
-        </View>
+        <PrimaryButton
+          testID="sync-now-btn"
+          label={syncing ? 'Syncing...' : 'Sync now'}
+          disabled={syncing}
+          onPress={() => void handleSyncNow()}
+        />
       }
     >
-      <View style={styles.banner}>
-        <Text style={styles.bannerText}>All data saved locally</Text>
-      </View>
-
       {statusMessage ? (
         <View style={styles.statusBanner}>
           <Text testID="sync-status-message" style={styles.statusBannerText}>

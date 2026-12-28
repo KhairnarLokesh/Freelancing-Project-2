@@ -89,7 +89,6 @@ export const SplashScreen: React.FC<Props> = ({ navigation }) => {
             <ActivityIndicator size="small" color={colors.textOnPrimary} />
             <Text style={styles.loadingText}>{t('splash.loading')}</Text>
           </View>
-          <Text style={styles.tapHint}>{t('splash.tapHint')}</Text>
         </View>
       </Pressable>
     </SafeAreaView>

@@ -67,11 +67,6 @@ export const LoginRoleSelectionScreen: React.FC<Props> = ({ navigation }) => {
           />
         ))}
       </View>
-
-      <View style={styles.hintBox}>
-        <Info size={16} color={colors.primaryDark} />
-        <Text style={styles.hintText}>{t('loginRoleSelection.studentNote')}</Text>
-      </View>
     </BerryHeaderLayout>
   );
 };

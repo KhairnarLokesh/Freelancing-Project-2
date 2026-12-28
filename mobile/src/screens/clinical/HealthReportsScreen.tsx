@@ -85,12 +85,6 @@ export const HealthReportsScreen: React.FC = () => {
           </View>
         ))}
       </View>
-
-      <View style={styles.infoCard}>
-        <Text style={styles.infoText}>
-          Includes ID, school, cycle, symptoms, Hb, risk tier, and guidance.
-        </Text>
-      </View>
     </BerryHeaderLayout>
   );
 };

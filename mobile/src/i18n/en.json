@@ -36,7 +36,7 @@
   },
   "welcome": {
     "title": "Welcome to SakhiCare",
-    "description": "Screen adolescent girls for anemia risk, track menstrual health and follow up, even without internet.",
+    "description": "Offline menstrual health and anemia screening.",
     "login": "Login",
     "register": "Register",
     "changeLanguage": "Language"
@@ -71,7 +71,7 @@
   },
   "loginRoleSelection": {
     "title": "Who is logging in?",
-    "subtitle": "Choose your account type to sign in",
+    "subtitle": "Select your role",
     "continue": "Continue to Login",
     "studentNote": "Students: use the username & PIN from your Teacher.",
     "roles": {
@@ -95,7 +95,7 @@
   },
   "roleSelection": {
     "title": "Who are you?",
-    "subtitle": "Select a staff role to register",
+    "subtitle": "Select a role",
     "roles": {
       "teacher": {
         "title": "Teacher",
@@ -136,7 +136,7 @@
     },
     "healthcare": {
       "title": "Healthcare Worker Registration",
-      "subtitle": "For PHC, ASHA & community health staff",
+      "subtitle": "PHC & community staff",
       "fullNameLabel": "Full name",
       "fullNamePlaceholder": "Dr. R. Kale",
       "emailLabel": "Email",
@@ -155,7 +155,7 @@
     },
     "student": {
       "title": "Student Registration",
-      "subtitle": "Shown only if self-registration is on",
+      "subtitle": "Self-registration",
       "fullNameLabel": "Full name",
       "fullNamePlaceholder": "Ananya Patil",
       "studentIdLabel": "Student ID",

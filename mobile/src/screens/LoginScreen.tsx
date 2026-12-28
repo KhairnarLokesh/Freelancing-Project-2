@@ -305,13 +305,6 @@ export const LoginScreen: React.FC<Props> = ({ navigation, route }) => {
               </View>
             ) : null}
           </View>
-
-          <View style={styles.bottomSection}>
-            <View style={styles.offlineBanner}>
-              <WifiOff size={16} color={colors.primaryDark} />
-              <Text style={styles.offlineBannerText}>{t('login.offlineNote')}</Text>
-            </View>
-          </View>
         </ScrollView>
       </KeyboardAvoidingView>
     </SafeAreaView>

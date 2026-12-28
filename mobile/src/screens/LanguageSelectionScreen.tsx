@@ -60,7 +60,6 @@ export const LanguageSelectionScreen: React.FC<Props> = ({ navigation }) => {
         </ScrollView>
 
         <View style={styles.footer}>
-          <Text style={styles.savedNote}>{t('language.savedNote')}</Text>
           <PrimaryButton
             testID="language-continue-btn"
             label={t('language.continue')}

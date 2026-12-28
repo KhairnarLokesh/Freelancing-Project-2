@@ -72,18 +72,6 @@ export const RoleSelectionScreen: React.FC<Props> = ({ navigation }) => {
           />
         ))}
       </View>
-
-      <View style={styles.adminNotice}>
-        <Info size={16} color={colors.primaryDark} />
-        <Text style={styles.adminNoticeText}>
-          {t('roleSelection.studentTeacherNote')}
-        </Text>
-      </View>
-
-      <View style={styles.adminNotice}>
-        <Info size={16} color={colors.primaryDark} />
-        <Text style={styles.adminNoticeText}>{t('roleSelection.adminNote')}</Text>
-      </View>
     </BerryHeaderLayout>
   );
 };

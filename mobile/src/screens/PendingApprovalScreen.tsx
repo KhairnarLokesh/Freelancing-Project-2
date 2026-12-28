@@ -184,13 +184,6 @@ export const PendingApprovalScreen: React.FC<Props> = ({
         />
       ) : null}
 
-      <View style={styles.gateNotice}>
-        <ShieldAlert size={16} color={colors.primaryDark} />
-        <Text style={styles.gateText}>
-          Cloud sync unlocks once your account is active.
-        </Text>
-      </View>
-
       {statusMessage ? (
         <View style={styles.statusBox}>
           <Text style={styles.statusText}>{statusMessage}</Text>
