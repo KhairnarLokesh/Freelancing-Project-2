@@ -49,7 +49,7 @@
     "passwordLabel": "Password",
     "passwordPlaceholder": "••••••••",
     "forgotPassword": "Forgot password?",
-    "forgotPasswordNotice": "Offline mode: Password reset requires an internet connection or assistance from your school administrator.",
+    "forgotPasswordNotice": "Password reset requires internet or your school admin.",
     "loginButton": "Login",
     "newUserPrompt": "New to SakhiCare?",
     "registerLink": "Register",
@@ -60,7 +60,7 @@
     "studentPinPlaceholder": "6-digit PIN or password",
     "staffEmailLabel": "Work Email",
     "staffEmailPlaceholder": "name@school.in",
-    "offlineNote": "Works offline. Previously signed-in or teacher-added accounts can log in without internet.",
+    "offlineNote": "Saved and teacher-added accounts work offline.",
     "validationEmpty": "Enter your login ID and password to sign in.",
     "roles": {
       "teacher": "Teacher",
@@ -73,7 +73,7 @@
     "title": "Who is logging in?",
     "subtitle": "Choose your account type to sign in",
     "continue": "Continue to Login",
-    "studentNote": "Students: Use the Student Username (e.g. ananya1042) and PIN shared by your Teacher.",
+    "studentNote": "Students: use the username & PIN from your Teacher.",
     "roles": {
       "student": {
         "title": "Student",

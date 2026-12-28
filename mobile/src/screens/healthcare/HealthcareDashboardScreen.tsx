@@ -6,6 +6,7 @@ import type { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { ChevronRight } from 'lucide-react-native';
 import type { RootStackParamList } from '../../types/navigation';
 import { colors, radii, spacing } from '../../theme/tokens';
+import { useResponsiveLayout } from '../../theme/responsive';
 import { OfflineTopBar } from '../../components/OfflineTopBar';
 import { StatTile } from '../../components/StatTile';
 import { PrimaryButton } from '../../components/PrimaryButton';
@@ -13,6 +14,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { useClinicalStore } from '../../store/useClinicalStore';
 
 export const HealthcareDashboardScreen: React.FC = () => {
+  const layout = useResponsiveLayout();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const activeUser = useAppStore((s) => s.activeUser);
@@ -26,10 +28,20 @@ export const HealthcareDashboardScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.berryHeader}>
+      <View
+        style={[
+          styles.berryHeader,
+          {
+            paddingHorizontal: layout.horizontalPadding,
+            paddingBottom: layout.headerPaddingBottom,
+          },
+        ]}
+      >
         <OfflineTopBar variant="berry" />
-        <Text style={styles.title}>Healthcare Dashboard</Text>
-        <Text style={styles.subtitle}>
+        <Text style={styles.title} numberOfLines={1}>
+          Healthcare Dashboard
+        </Text>
+        <Text style={styles.subtitle} numberOfLines={1} ellipsizeMode="tail">
           {activeUser?.identifier ?? 'Healthcare Worker'} |{' '}
           {assignedSchools.length} schools
         </Text>
@@ -37,7 +49,10 @@ export const HealthcareDashboardScreen: React.FC = () => {
 
       <ScrollView
         style={styles.body}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingHorizontal: layout.horizontalPadding },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.kpiRow}>
@@ -65,7 +80,7 @@ export const HealthcareDashboardScreen: React.FC = () => {
           {assignedSchools.length === 0 ? (
             <View style={styles.schoolCard}>
               <Text style={styles.schoolMeta}>
-                No synced school records yet. Sync online once approved.
+                No synced schools yet.
               </Text>
             </View>
           ) : (

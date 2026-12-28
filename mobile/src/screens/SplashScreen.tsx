@@ -20,7 +20,7 @@ import i18n from '../i18n';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Splash'>;
 
-const SPLASH_DURATION_MS = 1800;
+const SPLASH_DURATION_MS = 900;
 
 export const SplashScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();

@@ -15,6 +15,7 @@ import {
 } from 'lucide-react-native';
 import type { RootStackParamList } from '../../types/navigation';
 import { colors, radii, spacing } from '../../theme/tokens';
+import { useResponsiveLayout } from '../../theme/responsive';
 import { OfflineTopBar } from '../../components/OfflineTopBar';
 import { RiskBadge } from '../../components/RiskBadge';
 import { PrimaryButton } from '../../components/PrimaryButton';
@@ -28,6 +29,7 @@ import {
 } from '../../utils/cycleHelpers';
 
 export const StudentDashboardScreen: React.FC = () => {
+  const layout = useResponsiveLayout();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const activeUser = useAppStore((s) => s.activeUser);
@@ -130,7 +132,15 @@ export const StudentDashboardScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.berryHeader}>
+      <View
+        style={[
+          styles.berryHeader,
+          {
+            paddingHorizontal: layout.horizontalPadding,
+            paddingBottom: layout.headerPaddingBottom,
+          },
+        ]}
+      >
         <OfflineTopBar
           variant="berry"
           rightAction={
@@ -143,15 +153,20 @@ export const StudentDashboardScreen: React.FC = () => {
             </Pressable>
           }
         />
-        <Text style={styles.greeting}>Hello, {firstName}</Text>
-        <Text style={styles.subGreeting}>
-          Your private cycle & wellness companion
+        <Text style={styles.greeting} numberOfLines={1} ellipsizeMode="tail">
+          Hello, {firstName}
+        </Text>
+        <Text style={styles.subGreeting} numberOfLines={1}>
+          Cycle &amp; wellness tracker
         </Text>
       </View>
 
       <ScrollView
         style={styles.body}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingHorizontal: layout.horizontalPadding },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         {/* Dynamic Cycle Prediction & Quick Actions Card */}
@@ -173,7 +188,13 @@ export const StudentDashboardScreen: React.FC = () => {
               style={styles.primaryActionPill}
             >
               <CalendarHeart size={16} color={colors.textOnPrimary} />
-              <Text style={styles.primaryActionText}>Record My Period</Text>
+              <Text
+                style={styles.primaryActionText}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
+                Record Period
+              </Text>
             </Pressable>
 
             <Pressable
@@ -182,7 +203,13 @@ export const StudentDashboardScreen: React.FC = () => {
               style={styles.secondaryActionPill}
             >
               <HeartPulse size={16} color={colors.primaryDark} />
-              <Text style={styles.secondaryActionText}>Log Symptoms</Text>
+              <Text
+                style={styles.secondaryActionText}
+                numberOfLines={1}
+                adjustsFontSizeToFit
+              >
+                Log Symptoms
+              </Text>
             </Pressable>
           </View>
         </View>
@@ -207,7 +234,7 @@ export const StudentDashboardScreen: React.FC = () => {
             </View>
           ) : (
             <Text style={styles.emptyCheckText}>
-              Not checked yet — tap &quot;Log Symptoms&quot; for a quick wellness check.
+              Tap &quot;Log Symptoms&quot; for a quick check.
             </Text>
           )}
         </Pressable>
@@ -231,42 +258,54 @@ export const StudentDashboardScreen: React.FC = () => {
           </View>
         ) : null}
 
-        <View style={styles.grid}>
-          <Pressable
-            style={styles.tile}
-            onPress={() => navigation.navigate('RecordPeriod')}
-          >
-            <User size={20} color={colors.primary} />
-            <Text style={styles.tileLabel}>Period log</Text>
-          </Pressable>
+        <View style={styles.gridRows}>
+          <View style={styles.gridRow}>
+            <Pressable
+              style={styles.tile}
+              onPress={() => navigation.navigate('RecordPeriod')}
+            >
+              <User size={20} color={colors.primary} />
+              <Text style={styles.tileLabel} numberOfLines={1}>
+                Period log
+              </Text>
+            </Pressable>
 
-          <Pressable
-            style={styles.tile}
-            onPress={() => navigation.navigate('MyRiskAssessment')}
-          >
-            <Activity size={20} color={colors.primary} />
-            <Text style={styles.tileLabel}>My risk</Text>
-          </Pressable>
+            <Pressable
+              style={styles.tile}
+              onPress={() => navigation.navigate('MyRiskAssessment')}
+            >
+              <Activity size={20} color={colors.primary} />
+              <Text style={styles.tileLabel} numberOfLines={1}>
+                My risk
+              </Text>
+            </Pressable>
+          </View>
 
-          <Pressable
-            style={styles.tile}
-            onPress={() =>
-              navigation.navigate('Recommendations', {
-                riskLevel: displayedRisk ?? 'Low',
-              })
-            }
-          >
-            <Sparkles size={20} color={colors.primary} />
-            <Text style={styles.tileLabel}>Recommendations</Text>
-          </Pressable>
+          <View style={styles.gridRow}>
+            <Pressable
+              style={styles.tile}
+              onPress={() =>
+                navigation.navigate('Recommendations', {
+                  riskLevel: displayedRisk ?? 'Low',
+                })
+              }
+            >
+              <Sparkles size={20} color={colors.primary} />
+              <Text style={styles.tileLabel} numberOfLines={1}>
+                Recommendations
+              </Text>
+            </Pressable>
 
-          <Pressable
-            style={styles.tile}
-            onPress={() => navigation.navigate('HealthReports')}
-          >
-            <FileText size={20} color={colors.primary} />
-            <Text style={styles.tileLabel}>My reports</Text>
-          </Pressable>
+            <Pressable
+              style={styles.tile}
+              onPress={() => navigation.navigate('HealthReports')}
+            >
+              <FileText size={20} color={colors.primary} />
+              <Text style={styles.tileLabel} numberOfLines={1}>
+                My reports
+              </Text>
+            </Pressable>
+          </View>
         </View>
 
         <View style={styles.tipCard}>
@@ -444,18 +483,21 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     fontWeight: '600',
   },
-  grid: {
+  gridRows: {
+    gap: spacing.sm + 2,
+  },
+  gridRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: spacing.sm + 2,
   },
   tile: {
-    width: '48%',
+    flex: 1,
+    minWidth: 0,
     backgroundColor: colors.surface,
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: spacing.md + 2,
+    padding: spacing.md,
     gap: spacing.sm,
   },
   tileLabel: {

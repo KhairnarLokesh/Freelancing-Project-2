@@ -2,6 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Check } from 'lucide-react-native';
 import { colors, radii, spacing } from '../theme/tokens';
+import { useResponsiveLayout } from '../theme/responsive';
 
 interface SelectionCardProps {
   title: string;
@@ -13,55 +14,61 @@ interface SelectionCardProps {
 }
 
 /**
- * Selectable radio option card used on Language Selection and Role Selection screens.
+ * Responsive selectable radio option card.
  */
-export const SelectionCard: React.FC<SelectionCardProps> = ({
-  title,
-  subtitle,
-  selected,
-  onPress,
-  leadingIcon,
-  testID,
-}) => {
-  return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="radio"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.card,
-        selected ? styles.cardSelected : styles.cardDefault,
-        pressed && styles.cardPressed,
-      ]}
-    >
-      {leadingIcon ? <View style={styles.iconBox}>{leadingIcon}</View> : null}
+export const SelectionCard: React.FC<SelectionCardProps> = React.memo(
+  ({ title, subtitle, selected, onPress, leadingIcon, testID }) => {
+    const { isCompact } = useResponsiveLayout();
 
-      <View style={styles.textColumn}>
-        <Text style={[styles.title, selected && styles.titleSelected]}>
-          {title}
-        </Text>
-        <Text style={styles.subtitle}>{subtitle}</Text>
-      </View>
-
-      <View
-        style={[
-          styles.radioOuter,
-          selected ? styles.radioOuterSelected : styles.radioOuterDefault,
+    return (
+      <Pressable
+        testID={testID}
+        accessibilityRole="radio"
+        accessibilityState={{ selected }}
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.card,
+          {
+            paddingHorizontal: isCompact ? spacing.md : spacing.lg,
+            paddingVertical: isCompact ? spacing.sm + 4 : spacing.md,
+          },
+          selected ? styles.cardSelected : styles.cardDefault,
+          pressed && styles.cardPressed,
         ]}
       >
-        {selected ? <Check size={14} color={colors.textOnPrimary} strokeWidth={3} /> : null}
-      </View>
-    </Pressable>
-  );
-};
+        {leadingIcon ? <View style={styles.iconBox}>{leadingIcon}</View> : null}
+
+        <View style={styles.textColumn}>
+          <Text
+            style={[styles.title, selected && styles.titleSelected]}
+            numberOfLines={1}
+          >
+            {title}
+          </Text>
+          <Text style={styles.subtitle} numberOfLines={2}>
+            {subtitle}
+          </Text>
+        </View>
+
+        <View
+          style={[
+            styles.radioOuter,
+            selected ? styles.radioOuterSelected : styles.radioOuterDefault,
+          ]}
+        >
+          {selected ? (
+            <Check size={13} color={colors.textOnPrimary} strokeWidth={3} />
+          ) : null}
+        </View>
+      </Pressable>
+    );
+  },
+);
 
 const styles = StyleSheet.create({
   card: {
-    minHeight: 72,
+    minHeight: 64,
     borderRadius: radii.lg,
-    paddingHorizontal: spacing.lg,
-    paddingVertical: spacing.md + 2,
     flexDirection: 'row',
     alignItems: 'center',
     gap: spacing.md,
@@ -77,11 +84,11 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   cardPressed: {
-    opacity: 0.9,
+    opacity: 0.88,
   },
   iconBox: {
-    width: 42,
-    height: 42,
+    width: 40,
+    height: 40,
     borderRadius: radii.md,
     backgroundColor: colors.surfaceBadge,
     alignItems: 'center',
@@ -89,10 +96,11 @@ const styles = StyleSheet.create({
   },
   textColumn: {
     flex: 1,
+    minWidth: 0,
     gap: 2,
   },
   title: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
     color: colors.textPrimary,
   },
@@ -100,13 +108,13 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
   },
   subtitle: {
-    fontSize: 13,
-    lineHeight: 18,
+    fontSize: 12.5,
+    lineHeight: 17,
     color: colors.textSecondary,
   },
   radioOuter: {
-    width: 24,
-    height: 24,
+    width: 22,
+    height: 22,
     borderRadius: radii.pill,
     alignItems: 'center',
     justifyContent: 'center',
@@ -118,7 +126,5 @@ const styles = StyleSheet.create({
   },
   radioOuterSelected: {
     backgroundColor: colors.primary,
-    borderWidth: 2,
-    borderColor: colors.primary,
   },
 });

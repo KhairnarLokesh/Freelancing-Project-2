@@ -102,10 +102,9 @@ export const UserManagementScreen: React.FC = () => {
       <View style={styles.list}>
         {managedUsers.length === 0 ? (
           <View style={styles.emptyCard}>
-            <Text style={styles.emptyTitle}>No staff registrations yet</Text>
+            <Text style={styles.emptyTitle}>No staff requests yet</Text>
             <Text style={styles.emptyText}>
-              When Teachers or Healthcare Workers register online, they will
-              appear here for approval and school assignment.
+              New Teachers and Health Workers appear here for approval.
             </Text>
           </View>
         ) : (
@@ -120,12 +119,16 @@ export const UserManagementScreen: React.FC = () => {
                     </Text>
                   </View>
                   <View style={styles.flex}>
-                    <Text style={styles.name}>{user.name}</Text>
-                    <Text style={styles.meta}>
+                    <Text style={styles.name} numberOfLines={1}>
+                      {user.name}
+                    </Text>
+                    <Text style={styles.meta} numberOfLines={1}>
                       {user.role} | {user.assignment}
                     </Text>
                     {user.email ? (
-                      <Text style={styles.emailText}>{user.email}</Text>
+                      <Text style={styles.emailText} numberOfLines={1}>
+                        {user.email}
+                      </Text>
                     ) : null}
                   </View>
                   <View

@@ -13,12 +13,14 @@ import {
 } from 'lucide-react-native';
 import type { RootStackParamList } from '../../types/navigation';
 import { colors, radii, spacing } from '../../theme/tokens';
+import { useResponsiveLayout } from '../../theme/responsive';
 import { OfflineTopBar } from '../../components/OfflineTopBar';
 import { StatTile } from '../../components/StatTile';
 import { useAppStore } from '../../store/useAppStore';
 import { useClinicalStore } from '../../store/useClinicalStore';
 
 export const AdminDashboardScreen: React.FC = () => {
+  const layout = useResponsiveLayout();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const activeUser = useAppStore((s) => s.activeUser);
@@ -49,17 +51,30 @@ export const AdminDashboardScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.berryHeader}>
+      <View
+        style={[
+          styles.berryHeader,
+          {
+            paddingHorizontal: layout.horizontalPadding,
+            paddingBottom: layout.headerPaddingBottom,
+          },
+        ]}
+      >
         <OfflineTopBar variant="berry" />
-        <Text style={styles.title}>Admin Dashboard</Text>
-        <Text style={styles.subtitle}>
+        <Text style={styles.title} numberOfLines={1}>
+          Admin Dashboard
+        </Text>
+        <Text style={styles.subtitle} numberOfLines={1} ellipsizeMode="tail">
           {activeUser?.identifier ?? 'System overview'}
         </Text>
       </View>
 
       <ScrollView
         style={styles.body}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingHorizontal: layout.horizontalPadding },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.kpiRow}>
@@ -78,55 +93,73 @@ export const AdminDashboardScreen: React.FC = () => {
         </View>
 
         <Text style={styles.sectionTitle}>Modules</Text>
-        <View style={styles.modulesGrid}>
-          <Pressable
-            testID="admin-module-users"
-            style={styles.moduleCard}
-            onPress={() => navigation.navigate('UserManagement')}
-          >
-            <Users size={20} color={colors.primary} />
-            <Text style={styles.moduleLabel}>User management</Text>
-          </Pressable>
+        <View style={styles.modulesRows}>
+          <View style={styles.modulesRow}>
+            <Pressable
+              testID="admin-module-users"
+              style={styles.moduleCard}
+              onPress={() => navigation.navigate('UserManagement')}
+            >
+              <Users size={20} color={colors.primary} />
+              <Text style={styles.moduleLabel} numberOfLines={1}>
+                User management
+              </Text>
+            </Pressable>
 
-          <Pressable
-            style={styles.moduleCard}
-            onPress={() => navigation.navigate('ManageStudents')}
-          >
-            <School size={20} color={colors.primary} />
-            <Text style={styles.moduleLabel}>Schools & classes</Text>
-          </Pressable>
+            <Pressable
+              style={styles.moduleCard}
+              onPress={() => navigation.navigate('ManageStudents')}
+            >
+              <School size={20} color={colors.primary} />
+              <Text style={styles.moduleLabel} numberOfLines={1}>
+                Schools & classes
+              </Text>
+            </Pressable>
+          </View>
 
-          <Pressable
-            style={styles.moduleCard}
-            onPress={() => navigation.navigate('UserManagement')}
-          >
-            <Shield size={20} color={colors.primary} />
-            <Text style={styles.moduleLabel}>Permissions</Text>
-          </Pressable>
+          <View style={styles.modulesRow}>
+            <Pressable
+              style={styles.moduleCard}
+              onPress={() => navigation.navigate('UserManagement')}
+            >
+              <Shield size={20} color={colors.primary} />
+              <Text style={styles.moduleLabel} numberOfLines={1}>
+                Permissions
+              </Text>
+            </Pressable>
 
-          <Pressable
-            style={styles.moduleCard}
-            onPress={() => navigation.navigate('HealthReports')}
-          >
-            <FileText size={20} color={colors.primary} />
-            <Text style={styles.moduleLabel}>Reports</Text>
-          </Pressable>
+            <Pressable
+              style={styles.moduleCard}
+              onPress={() => navigation.navigate('HealthReports')}
+            >
+              <FileText size={20} color={colors.primary} />
+              <Text style={styles.moduleLabel} numberOfLines={1}>
+                Reports
+              </Text>
+            </Pressable>
+          </View>
 
-          <Pressable
-            style={styles.moduleCard}
-            onPress={() => navigation.navigate('SettingsScreen')}
-          >
-            <Settings size={20} color={colors.primary} />
-            <Text style={styles.moduleLabel}>App settings</Text>
-          </Pressable>
+          <View style={styles.modulesRow}>
+            <Pressable
+              style={styles.moduleCard}
+              onPress={() => navigation.navigate('SettingsScreen')}
+            >
+              <Settings size={20} color={colors.primary} />
+              <Text style={styles.moduleLabel} numberOfLines={1}>
+                App settings
+              </Text>
+            </Pressable>
 
-          <Pressable
-            style={styles.moduleCard}
-            onPress={() => navigation.navigate('SynchronizationStatus')}
-          >
-            <RefreshCw size={20} color={colors.primary} />
-            <Text style={styles.moduleLabel}>Sync monitor</Text>
-          </Pressable>
+            <Pressable
+              style={styles.moduleCard}
+              onPress={() => navigation.navigate('SynchronizationStatus')}
+            >
+              <RefreshCw size={20} color={colors.primary} />
+              <Text style={styles.moduleLabel} numberOfLines={1}>
+                Sync monitor
+              </Text>
+            </Pressable>
+          </View>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -173,18 +206,21 @@ const styles = StyleSheet.create({
     fontWeight: '800',
     color: colors.textPrimary,
   },
-  modulesGrid: {
+  modulesRows: {
+    gap: spacing.sm + 2,
+  },
+  modulesRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: spacing.sm + 2,
   },
   moduleCard: {
-    width: '48%',
+    flex: 1,
+    minWidth: 0,
     backgroundColor: colors.surface,
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: spacing.md + 2,
+    padding: spacing.md,
     gap: spacing.sm,
   },
   moduleLabel: {

@@ -156,26 +156,26 @@ export const PendingApprovalScreen: React.FC<Props> = ({
         <View style={styles.badge}>
           <Text style={styles.badgeText}>
             {needsCloudUpload
-              ? 'Saved Offline • Firebase Sync Pending'
-              : 'Status: Pending Verification'}
+              ? 'Offline • Upload Pending'
+              : 'Pending Verification'}
           </Text>
         </View>
         <Text style={styles.heading}>
           {needsCloudUpload
-            ? 'Registered offline on this device'
-            : 'Administrator approval required'}
+            ? 'Saved on this device'
+            : 'Approval required'}
         </Text>
         <Text style={styles.body}>
           {needsCloudUpload
-            ? `Your ${role === 'healthcare_worker' ? 'Healthcare Worker' : 'Teacher'} registration is saved locally in encrypted SQLite. Connect to the internet and upload it to Firebase so an Administrator can review and activate your account.`
-            : `Your ${role === 'healthcare_worker' ? 'Healthcare Worker' : 'Teacher'} account has been created in Firebase with status pending. An Admin must activate your profile and assign your school/classes before cloud sync and school records unlock.`}
+            ? 'Go online and upload this account so an Admin can approve it.'
+            : 'Waiting for Admin approval and school assignment.'}
         </Text>
       </View>
 
       {needsCloudUpload ? (
         <FormInput
           testID="pending-sync-password-input"
-          label="Confirm registration password to upload"
+          label="Confirm password to upload"
           value={syncPassword}
           onChangeText={setSyncPassword}
           placeholder="••••••••"
@@ -185,10 +185,9 @@ export const PendingApprovalScreen: React.FC<Props> = ({
       ) : null}
 
       <View style={styles.gateNotice}>
-        <ShieldAlert size={18} color={colors.primaryDark} />
+        <ShieldAlert size={16} color={colors.primaryDark} />
         <Text style={styles.gateText}>
-          Firestore Security Rules block clinical reads and sync_outbox pushes
-          until an Admin sets your account status to active.
+          Cloud sync unlocks once your account is active.
         </Text>
       </View>
 

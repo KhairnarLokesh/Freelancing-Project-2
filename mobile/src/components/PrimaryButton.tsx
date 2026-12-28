@@ -12,61 +12,65 @@ interface PrimaryButtonProps {
 }
 
 /**
- * Accessible 52dp+ CTA button in SakhiCare berry-maroon palette.
+ * Accessible 50dp+ responsive CTA button in SakhiCare berry-maroon palette.
  */
-export const PrimaryButton: React.FC<PrimaryButtonProps> = ({
-  label,
-  onPress,
-  variant = 'filled',
-  disabled = false,
-  style,
-  testID,
-}) => {
-  const isFilled = variant === 'filled';
+export const PrimaryButton: React.FC<PrimaryButtonProps> = React.memo(
+  ({
+    label,
+    onPress,
+    variant = 'filled',
+    disabled = false,
+    style,
+    testID,
+  }) => {
+    const isFilled = variant === 'filled';
 
-  return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityState={{ disabled }}
-      disabled={disabled}
-      onPress={onPress}
-      style={({ pressed }) => [
-        styles.button,
-        isFilled ? styles.filled : styles.outlined,
-        disabled && styles.disabled,
-        pressed && !disabled && styles.pressed,
-        style,
-      ]}
-    >
-      <Text
-        style={[
-          styles.label,
-          isFilled ? styles.filledLabel : styles.outlinedLabel,
-          disabled && styles.disabledLabel,
+    return (
+      <Pressable
+        testID={testID}
+        accessibilityRole="button"
+        accessibilityState={{ disabled }}
+        disabled={disabled}
+        onPress={onPress}
+        style={({ pressed }) => [
+          styles.button,
+          isFilled ? styles.filled : styles.outlined,
+          disabled && styles.disabled,
+          pressed && !disabled && styles.pressed,
+          style,
         ]}
       >
-        {label}
-      </Text>
-    </Pressable>
-  );
-};
+        <Text
+          style={[
+            styles.label,
+            isFilled ? styles.filledLabel : styles.outlinedLabel,
+            disabled && styles.disabledLabel,
+          ]}
+          numberOfLines={2}
+        >
+          {label}
+        </Text>
+      </Pressable>
+    );
+  },
+);
 
 const styles = StyleSheet.create({
   button: {
     minHeight: touchTargets.minHeight,
     borderRadius: radii.md + 2,
-    paddingHorizontal: spacing.xl,
+    paddingHorizontal: spacing.lg,
+    paddingVertical: spacing.sm + 2,
     alignItems: 'center',
     justifyContent: 'center',
   },
   filled: {
     backgroundColor: colors.primary,
     shadowColor: colors.primaryDark,
-    shadowOffset: { width: 0, height: 4 },
-    shadowOpacity: 0.2,
-    shadowRadius: 8,
-    elevation: 3,
+    shadowOffset: { width: 0, height: 3 },
+    shadowOpacity: 0.16,
+    shadowRadius: 6,
+    elevation: 2,
   },
   outlined: {
     backgroundColor: colors.surface,
@@ -77,13 +81,14 @@ const styles = StyleSheet.create({
     opacity: 0.48,
   },
   pressed: {
-    opacity: 0.88,
-    transform: [{ scale: 0.99 }],
+    opacity: 0.85,
+    transform: [{ scale: 0.985 }],
   },
   label: {
-    fontSize: 16,
+    fontSize: 15,
     fontWeight: '700',
-    letterSpacing: 0.2,
+    letterSpacing: 0.15,
+    textAlign: 'center',
   },
   filledLabel: {
     color: colors.textOnPrimary,

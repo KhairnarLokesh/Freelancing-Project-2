@@ -80,6 +80,7 @@ export const OfflineTopBar: React.FC<OfflineTopBarProps> = ({
                 styles.brandText,
                 { color: isBerry ? colors.textOnPrimary : colors.primaryDark },
               ]}
+              numberOfLines={1}
             >
               {t('common.appName')}
             </Text>
@@ -124,6 +125,7 @@ export const OfflineTopBar: React.FC<OfflineTopBarProps> = ({
                     : colors.success,
               },
             ]}
+            numberOfLines={1}
           >
             {isOffline ? t('common.offline') : t('common.online')}
           </Text>
@@ -142,7 +144,8 @@ const styles = StyleSheet.create({
     marginBottom: spacing.sm,
   },
   leftSlot: {
-    minWidth: touchTargets.minIconSize,
+    flexShrink: 1,
+    minWidth: 0,
     alignItems: 'flex-start',
     justifyContent: 'center',
   },
@@ -177,11 +180,13 @@ const styles = StyleSheet.create({
   rightSlot: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: spacing.sm,
+    flexShrink: 0,
+    gap: spacing.xs + 2,
+    marginLeft: spacing.sm,
   },
   backButton: {
-    width: 44,
-    height: 44,
+    width: 40,
+    height: 40,
     borderRadius: radii.pill,
     borderWidth: 1,
     alignItems: 'center',
@@ -190,9 +195,9 @@ const styles = StyleSheet.create({
   offlinePill: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 6,
-    paddingHorizontal: spacing.md,
-    paddingVertical: 6,
+    gap: 5,
+    paddingHorizontal: spacing.sm + 4,
+    paddingVertical: 5,
     borderRadius: radii.pill,
     borderWidth: 1,
   },

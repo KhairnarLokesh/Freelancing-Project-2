@@ -14,6 +14,7 @@ import {
 } from 'lucide-react-native';
 import type { RootStackParamList } from '../../types/navigation';
 import { colors, radii, spacing } from '../../theme/tokens';
+import { useResponsiveLayout } from '../../theme/responsive';
 import { OfflineTopBar } from '../../components/OfflineTopBar';
 import { PrimaryButton } from '../../components/PrimaryButton';
 import { StatTile } from '../../components/StatTile';
@@ -21,6 +22,7 @@ import { useAppStore } from '../../store/useAppStore';
 import { useClinicalStore } from '../../store/useClinicalStore';
 
 export const TeacherDashboardScreen: React.FC = () => {
+  const layout = useResponsiveLayout();
   const navigation =
     useNavigation<NativeStackNavigationProp<RootStackParamList>>();
   const activeUser = useAppStore((s) => s.activeUser);
@@ -56,12 +58,22 @@ export const TeacherDashboardScreen: React.FC = () => {
 
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.berryHeader}>
+      <View
+        style={[
+          styles.berryHeader,
+          {
+            paddingHorizontal: layout.horizontalPadding,
+            paddingBottom: layout.headerPaddingBottom,
+          },
+        ]}
+      >
         <OfflineTopBar variant="berry" />
         <View style={styles.profileRow}>
           <View style={styles.profileText}>
-            <Text style={styles.greeting}>Good morning, {displayName}</Text>
-            <Text style={styles.subGreeting}>
+            <Text style={styles.greeting} numberOfLines={1} ellipsizeMode="tail">
+              Good morning, {displayName}
+            </Text>
+            <Text style={styles.subGreeting} numberOfLines={1}>
               {activeUser?.schoolId ?? 'School not assigned'} | Teacher
             </Text>
           </View>
@@ -73,7 +85,10 @@ export const TeacherDashboardScreen: React.FC = () => {
 
       <ScrollView
         style={styles.body}
-        contentContainerStyle={styles.scrollContent}
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingHorizontal: layout.horizontalPadding },
+        ]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.kpiGrid}>
@@ -128,50 +143,62 @@ export const TeacherDashboardScreen: React.FC = () => {
         />
 
         <Text style={styles.sectionTitle}>Quick access</Text>
-        <View style={styles.quickGrid}>
-          <Pressable
-            testID="quick-health-records"
-            style={styles.quickCard}
-            onPress={() => navigation.navigate('ManageStudents')}
-          >
-            <FileHeart size={20} color={colors.primary} />
-            <Text style={styles.quickLabel}>Health records</Text>
-          </Pressable>
+        <View style={styles.quickRows}>
+          <View style={styles.quickRow}>
+            <Pressable
+              testID="quick-health-records"
+              style={styles.quickCard}
+              onPress={() => navigation.navigate('ManageStudents')}
+            >
+              <FileHeart size={20} color={colors.primary} />
+              <Text style={styles.quickLabel} numberOfLines={1}>
+                Health records
+              </Text>
+            </Pressable>
 
-          <Pressable
-            testID="quick-risk-assessment"
-            style={styles.quickCard}
-            onPress={() => {
-              if (firstHighRisk) {
-                navigation.navigate('AIRiskAssessment', {
-                  studentId: firstHighRisk.id,
-                });
-              } else {
-                navigation.navigate('ManageStudents');
-              }
-            }}
-          >
-            <Activity size={20} color={colors.primary} />
-            <Text style={styles.quickLabel}>Risk assessment</Text>
-          </Pressable>
+            <Pressable
+              testID="quick-risk-assessment"
+              style={styles.quickCard}
+              onPress={() => {
+                if (firstHighRisk) {
+                  navigation.navigate('AIRiskAssessment', {
+                    studentId: firstHighRisk.id,
+                  });
+                } else {
+                  navigation.navigate('ManageStudents');
+                }
+              }}
+            >
+              <Activity size={20} color={colors.primary} />
+              <Text style={styles.quickLabel} numberOfLines={1}>
+                Risk assessment
+              </Text>
+            </Pressable>
+          </View>
 
-          <Pressable
-            testID="quick-follow-ups"
-            style={styles.quickCard}
-            onPress={() => navigation.navigate('FollowUpManagement')}
-          >
-            <ClipboardList size={20} color={colors.primary} />
-            <Text style={styles.quickLabel}>Follow-ups</Text>
-          </Pressable>
+          <View style={styles.quickRow}>
+            <Pressable
+              testID="quick-follow-ups"
+              style={styles.quickCard}
+              onPress={() => navigation.navigate('FollowUpManagement')}
+            >
+              <ClipboardList size={20} color={colors.primary} />
+              <Text style={styles.quickLabel} numberOfLines={1}>
+                Follow-ups
+              </Text>
+            </Pressable>
 
-          <Pressable
-            testID="quick-know-more"
-            style={styles.quickCard}
-            onPress={() => navigation.navigate('KnowMoreAssistant')}
-          >
-            <BookOpen size={20} color={colors.primary} />
-            <Text style={styles.quickLabel}>Know More</Text>
-          </Pressable>
+            <Pressable
+              testID="quick-know-more"
+              style={styles.quickCard}
+              onPress={() => navigation.navigate('KnowMoreAssistant')}
+            >
+              <BookOpen size={20} color={colors.primary} />
+              <Text style={styles.quickLabel} numberOfLines={1}>
+                Know More
+              </Text>
+            </Pressable>
+          </View>
         </View>
 
         <Pressable
@@ -268,18 +295,21 @@ const styles = StyleSheet.create({
     color: colors.textPrimary,
     marginTop: spacing.xs,
   },
-  quickGrid: {
+  quickRows: {
+    gap: spacing.sm + 2,
+  },
+  quickRow: {
     flexDirection: 'row',
-    flexWrap: 'wrap',
     gap: spacing.sm + 2,
   },
   quickCard: {
-    width: '48%',
+    flex: 1,
+    minWidth: 0,
     backgroundColor: colors.surface,
     borderRadius: radii.lg,
     borderWidth: 1,
     borderColor: colors.border,
-    padding: spacing.md + 2,
+    padding: spacing.md,
     gap: spacing.sm,
   },
   quickLabel: {

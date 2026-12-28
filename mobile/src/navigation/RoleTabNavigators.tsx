@@ -3,6 +3,7 @@ import {
   createBottomTabNavigator,
   type BottomTabNavigationOptions,
 } from '@react-navigation/bottom-tabs';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   Activity,
   BarChart3,
@@ -29,26 +30,31 @@ import { UserManagementScreen } from '../screens/admin/UserManagementScreen';
 
 const Tab = createBottomTabNavigator();
 
-const sharedTabScreenOptions: BottomTabNavigationOptions = {
-  headerShown: false,
-  tabBarActiveTintColor: colors.primary,
-  tabBarInactiveTintColor: colors.textSecondary,
-  tabBarStyle: {
-    backgroundColor: colors.surface,
-    borderTopColor: colors.border,
-    borderTopWidth: 1,
-    height: 62,
-    paddingBottom: 8,
-    paddingTop: 6,
-  },
-  tabBarLabelStyle: {
-    fontSize: 11,
-    fontWeight: '700',
-  },
-};
+function useSharedTabScreenOptions(): BottomTabNavigationOptions {
+  const insets = useSafeAreaInsets();
+  const bottomInset = Math.max(insets.bottom, 6);
+  return {
+    headerShown: false,
+    tabBarHideOnKeyboard: true,
+    tabBarActiveTintColor: colors.primary,
+    tabBarInactiveTintColor: colors.textSecondary,
+    tabBarStyle: {
+      backgroundColor: colors.surface,
+      borderTopColor: colors.border,
+      borderTopWidth: 1,
+      height: 54 + bottomInset,
+      paddingBottom: bottomInset,
+      paddingTop: 6,
+    },
+    tabBarLabelStyle: {
+      fontSize: 11,
+      fontWeight: '700',
+    },
+  };
+}
 
 export const TeacherTabs: React.FC = () => (
-  <Tab.Navigator screenOptions={sharedTabScreenOptions}>
+  <Tab.Navigator screenOptions={useSharedTabScreenOptions()}>
     <Tab.Screen
       name="TeacherHome"
       component={TeacherDashboardScreen}
@@ -85,7 +91,7 @@ export const TeacherTabs: React.FC = () => (
 );
 
 export const StudentTabs: React.FC = () => (
-  <Tab.Navigator screenOptions={sharedTabScreenOptions}>
+  <Tab.Navigator screenOptions={useSharedTabScreenOptions()}>
     <Tab.Screen
       name="StudentHome"
       component={StudentDashboardScreen}
@@ -122,7 +128,7 @@ export const StudentTabs: React.FC = () => (
 );
 
 export const HealthcareTabs: React.FC = () => (
-  <Tab.Navigator screenOptions={sharedTabScreenOptions}>
+  <Tab.Navigator screenOptions={useSharedTabScreenOptions()}>
     <Tab.Screen
       name="HealthcareHome"
       component={HealthcareDashboardScreen}
@@ -163,7 +169,7 @@ export const HealthcareTabs: React.FC = () => (
 );
 
 export const AdminTabs: React.FC = () => (
-  <Tab.Navigator screenOptions={sharedTabScreenOptions}>
+  <Tab.Navigator screenOptions={useSharedTabScreenOptions()}>
     <Tab.Screen
       name="AdminHome"
       component={AdminDashboardScreen}

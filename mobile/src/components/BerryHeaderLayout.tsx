@@ -9,6 +9,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors, radii, spacing } from '../theme/tokens';
+import { useResponsiveLayout } from '../theme/responsive';
 import { OfflineTopBar } from './OfflineTopBar';
 
 interface BerryHeaderLayoutProps {
@@ -20,8 +21,7 @@ interface BerryHeaderLayoutProps {
 }
 
 /**
- * Shared berry-header + scrollable blush body + sticky footer layout
- * used by Role Selection and Teacher/Healthcare/Student Registration screens.
+ * Shared responsive berry-header + scrollable blush body + sticky footer layout.
  */
 export const BerryHeaderLayout: React.FC<BerryHeaderLayoutProps> = ({
   title,
@@ -30,30 +30,79 @@ export const BerryHeaderLayout: React.FC<BerryHeaderLayoutProps> = ({
   children,
   footer,
 }) => {
+  const layout = useResponsiveLayout();
+  const centeredStyle = layout.contentMaxWidth
+    ? { maxWidth: layout.contentMaxWidth, width: '100%' as const, alignSelf: 'center' as const }
+    : undefined;
+
   return (
     <SafeAreaView style={styles.safeArea} edges={['top']}>
-      <View style={styles.berryHeader}>
-        <OfflineTopBar variant="berry" onBack={onBack} />
-        <Text style={styles.headerTitle}>{title}</Text>
-        {subtitle ? (
-          <Text style={styles.headerSubtitle}>{subtitle}</Text>
-        ) : null}
+      <View
+        style={[
+          styles.berryHeader,
+          {
+            paddingHorizontal: layout.horizontalPadding,
+            paddingBottom: layout.headerPaddingBottom,
+          },
+        ]}
+      >
+        <View style={centeredStyle}>
+          <OfflineTopBar variant="berry" onBack={onBack} />
+          <Text
+            style={[
+              styles.headerTitle,
+              { fontSize: layout.headerTitleSize },
+            ]}
+            numberOfLines={2}
+            adjustsFontSizeToFit
+          >
+            {title}
+          </Text>
+          {subtitle ? (
+            <Text style={styles.headerSubtitle} numberOfLines={2}>
+              {subtitle}
+            </Text>
+          ) : null}
+        </View>
       </View>
 
-      <SafeAreaView style={styles.bodySafeArea} edges={['bottom']}>
+      <SafeAreaView
+        style={[
+          styles.bodySafeArea,
+          { paddingHorizontal: layout.horizontalPadding },
+        ]}
+        edges={['bottom']}
+      >
         <KeyboardAvoidingView
-          style={styles.flex}
+          style={[styles.flex, centeredStyle]}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
           <ScrollView
-            contentContainerStyle={styles.scrollContent}
+            contentContainerStyle={[
+              styles.scrollContent,
+              {
+                paddingTop: layout.isShort ? spacing.md : spacing.lg,
+                gap: layout.isCompact ? spacing.sm + 2 : spacing.md,
+              },
+            ]}
             keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
             showsVerticalScrollIndicator={false}
+            removeClippedSubviews={Platform.OS === 'android'}
           >
             {children}
           </ScrollView>
 
-          {footer ? <View style={styles.footer}>{footer}</View> : null}
+          {footer ? (
+            <View
+              style={[
+                styles.footer,
+                { paddingBottom: layout.isShort ? spacing.md : spacing.lg },
+              ]}
+            >
+              {footer}
+            </View>
+          ) : null}
         </KeyboardAvoidingView>
       </SafeAreaView>
     </SafeAreaView>
@@ -70,37 +119,31 @@ const styles = StyleSheet.create({
   },
   berryHeader: {
     backgroundColor: colors.primary,
-    paddingHorizontal: spacing.xl,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.xl,
-    borderBottomLeftRadius: radii.xl + 4,
-    borderBottomRightRadius: radii.xl + 4,
-    gap: spacing.xs,
+    paddingTop: spacing.xs + 2,
+    borderBottomLeftRadius: radii.xl,
+    borderBottomRightRadius: radii.xl,
+    gap: 2,
   },
   headerTitle: {
-    fontSize: 25,
     fontWeight: '800',
     color: colors.textOnPrimary,
     letterSpacing: -0.3,
   },
   headerSubtitle: {
-    fontSize: 14,
+    fontSize: 13,
     color: colors.textOnPrimaryMuted,
+    marginTop: 1,
   },
   bodySafeArea: {
     flex: 1,
     backgroundColor: colors.background,
-    paddingHorizontal: spacing.xl,
   },
   scrollContent: {
     flexGrow: 1,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.lg,
-    gap: spacing.md + 2,
+    paddingBottom: spacing.md,
   },
   footer: {
-    paddingTop: spacing.md,
-    paddingBottom: spacing.xl,
+    paddingTop: spacing.sm + 2,
     gap: spacing.sm,
   },
 });

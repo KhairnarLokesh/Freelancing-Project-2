@@ -59,7 +59,7 @@ export const HealthReportsScreen: React.FC = () => {
         {visibleReports.length === 0 ? (
           <View style={styles.emptyCard}>
             <Text style={styles.emptyText}>
-              No personal reports yet. Tap &quot;Generate my report&quot; below to create your offline PDF summary.
+              No reports yet. Tap below to create an offline PDF.
             </Text>
           </View>
         ) : null}
@@ -88,9 +88,7 @@ export const HealthReportsScreen: React.FC = () => {
 
       <View style={styles.infoCard}>
         <Text style={styles.infoText}>
-          Each report includes Student info and ID, school and class, menstrual
-          history, symptoms, nutrition, Hb if available, risk category,
-          recommendations, screening date and consultation guidance.
+          Includes ID, school, cycle, symptoms, Hb, risk tier, and guidance.
         </Text>
       </View>
     </BerryHeaderLayout>

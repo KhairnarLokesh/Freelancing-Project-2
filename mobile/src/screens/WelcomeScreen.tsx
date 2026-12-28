@@ -6,6 +6,7 @@ import { Globe } from 'lucide-react-native';
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import type { RootStackParamList } from '../types/navigation';
 import { colors, radii, spacing } from '../theme/tokens';
+import { useResponsiveLayout } from '../theme/responsive';
 import { OfflineTopBar } from '../components/OfflineTopBar';
 import { SakhiLogo } from '../components/SakhiLogo';
 import { PrimaryButton } from '../components/PrimaryButton';
@@ -14,10 +15,17 @@ type Props = NativeStackScreenProps<RootStackParamList, 'Welcome'>;
 
 export const WelcomeScreen: React.FC<Props> = ({ navigation }) => {
   const { t } = useTranslation();
+  const layout = useResponsiveLayout();
+  const logoSize = layout.isShort ? 120 : layout.isCompact ? 136 : 160;
 
   return (
     <SafeAreaView style={styles.safeArea}>
-      <View style={styles.container}>
+      <View
+        style={[
+          styles.container,
+          { paddingHorizontal: layout.horizontalPadding },
+        ]}
+      >
         <OfflineTopBar
           onBack={() => navigation.navigate('LanguageSelection')}
           rightAction={
@@ -37,9 +45,18 @@ export const WelcomeScreen: React.FC<Props> = ({ navigation }) => {
         />
 
         <View style={styles.hero}>
-          <SakhiLogo variant="full" size={160} />
-          <Text style={styles.title}>{t('welcome.title')}</Text>
-          <Text style={styles.description}>{t('welcome.description')}</Text>
+          <SakhiLogo variant="full" size={logoSize} />
+          <Text
+            style={[
+              styles.title,
+              { fontSize: layout.isCompact ? 23 : 26 },
+            ]}
+          >
+            {t('welcome.title')}
+          </Text>
+          <Text style={styles.description} numberOfLines={3}>
+            {t('welcome.description')}
+          </Text>
         </View>
 
         <View style={styles.actions}>
