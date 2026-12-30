@@ -44,7 +44,7 @@ describe('Know More Conversational AI Assistant — Integration Tests', () => {
     );
 
     expect(getByTestId('know-more-welcome-card')).toBeTruthy();
-    expect(getByText(/I'm your SakhiCare friend/i)).toBeTruthy();
+    expect(getByText(/I'm Sakhi AI, your friendly health companion/i)).toBeTruthy();
     expect(getByText('Online · Ready to chat')).toBeTruthy();
 
     await fireEvent.press(getByTestId('know-more-topic-0'));
@@ -165,7 +165,7 @@ describe('Know More Conversational AI Assistant — Integration Tests', () => {
     expect(
       getByText('ऑफ़लाइन · सहेजी गई स्वास्थ्य मार्गदर्शिका उपलब्ध'),
     ).toBeTruthy();
-    expect(getByText(/मैं आपकी SakhiCare सहेली हूँ/i)).toBeTruthy();
+    expect(getByText(/मैं Sakhi AI हूँ/i)).toBeTruthy();
 
     const input = getByTestId('know-more-input');
     await fireEvent.changeText(input, 'धन्यवाद');

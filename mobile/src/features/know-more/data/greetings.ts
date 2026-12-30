@@ -16,9 +16,9 @@ export interface GreetingRule {
 }
 
 export const WELCOME_MESSAGES: Record<SupportedLanguage, string> = {
-  en: "Hey there! 🌸 I'm your SakhiCare friend. Whether you have questions about your periods, nutrition, menstrual hygiene or general wellness, I'm here to help you understand your body better. So, tell me... what can I help you with today? 💗",
-  hi: 'नमस्ते! 🌸 मैं आपकी SakhiCare सहेली हूँ। चाहे आपके मन में पीरियड्स, पोषण, माहवारी स्वच्छता या सामान्य स्वास्थ्य से जुड़े सवाल हों, मैं आपको अपने शरीर को बेहतर समझने में मदद करने के लिए यहाँ हूँ। तो बताइए... आज मैं आपकी क्या मदद कर सकती हूँ? 💗',
-  mr: 'नमस्कार! 🌸 मी तुमची SakhiCare मैत्रीण आहे. तुम्हाला मासिक पाळी, पोषण, स्वच्छता किंवा एकूण आरोग्याबद्दल कोणतेही प्रश्न असतील, तर तुमच्या शरीराला अधिक चांगले समजून घेण्यासाठी मी मदत करायला येथे आहे. सांगा... आज मी तुम्हाला कशी मदत करू शकते? 💗',
+  en: "Hey there! 🌸 I'm Sakhi AI, your friendly health companion. I'm here to help you with menstrual health, nutrition, hygiene and overall wellness. So, tell me... what can I help you with today? 💗",
+  hi: 'नमस्ते! 🌸 मैं Sakhi AI हूँ, आपकी मित्रवत स्वास्थ्य साथी। मैं आपको मासिक धर्म स्वास्थ्य, पोषण, स्वच्छता और समग्र तंदुरुस्ती में मदद करने के लिए यहाँ हूँ। तो बताइए... आज मैं आपकी क्या मदद कर सकती हूँ? 💗',
+  mr: 'नमस्कार! 🌸 मी Sakhi AI आहे, तुमची मैत्रीपूर्ण आरोग्य साथी. मी तुम्हाला मासिक पाळीचे आरोग्य, पोषण, स्वच्छता आणि एकूण आरोग्याबद्दल मदत करण्यासाठी येथे आहे. सांगा... आज मी तुम्हाला कशी मदत करू शकते? 💗',
 };
 
 export const GREETING_RULES: GreetingRule[] = [
@@ -178,9 +178,9 @@ export const ACKNOWLEDGEMENT_RESPONSES: Record<SupportedLanguage, string> = {
 };
 
 export const ABOUT_ASSISTANT_RESPONSES: Record<SupportedLanguage, string> = {
-  en: "I'm your SakhiCare friend! 💗 I can share simple, trusted tips about periods, menstrual hygiene, cramps, nutrition, and anemia awareness—even when you're offline. What would you like to ask?",
-  hi: 'मैं आपकी SakhiCare सहेली हूँ! 💗 मैं आपको पीरियड्स, स्वच्छता, ऐंठन, पोषण और एनीमिया जागरूकता के बारे में आसान और भरोसेमंद जानकारी दे सकती हूँ—ऑफ़लाइन होने पर भी। आप क्या पूछना चाहेंगी?',
-  mr: 'मी तुमची SakhiCare मैत्रीण आहे! 💗 मी मासिक पाळी, स्वच्छता, पोटदुखी, पोषण आणि ॲनिमियाबद्दल सोपी आणि विश्वासार्ह माहिती देऊ शकते—ऑफलाइन असतानाही. तुम्हाला काय विचारायचे आहे?',
+  en: "I'm Sakhi AI, your friendly health companion! 💗 I can share simple, trusted tips about periods, menstrual hygiene, cramps, nutrition, and anemia awareness—even when you're offline. What would you like to ask?",
+  hi: 'मैं Sakhi AI हूँ, आपकी मित्रवत स्वास्थ्य साथी! 💗 मैं आपको पीरियड्स, स्वच्छता, ऐंठन, पोषण और एनीमिया जागरूकता के बारे में आसान और भरोसेमंद जानकारी दे सकती हूँ—ऑफ़लाइन होने पर भी। आप क्या पूछना चाहेंगी?',
+  mr: 'मी Sakhi AI आहे, तुमची मैत्रीपूर्ण आरोग्य साथी! 💗 मी मासिक पाळी, स्वच्छता, पोटदुखी, पोषण आणि ॲनिमियाबद्दल सोपी आणि विश्वासार्ह माहिती देऊ शकते—ऑफलाइन असतानाही. तुम्हाला काय विचारायचे आहे?',
 };
 
 export const OFFLINE_FALLBACK_RESPONSES: Record<SupportedLanguage, string> = {

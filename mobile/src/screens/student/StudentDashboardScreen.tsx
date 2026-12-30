@@ -318,7 +318,7 @@ export const StudentDashboardScreen: React.FC = () => {
 
         <PrimaryButton
           testID="student-ask-know-more-btn"
-          label="Ask Know More"
+          label="Ask Sakhi AI"
           onPress={() => navigation.navigate('KnowMoreAssistant')}
         />
       </ScrollView>
