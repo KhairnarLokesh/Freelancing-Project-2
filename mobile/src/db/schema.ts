@@ -1,6 +1,6 @@
 import type { SQLiteAdapter } from './types';
 
-export const LATEST_SCHEMA_VERSION = 5;
+export const LATEST_SCHEMA_VERSION = 6;
 
 const SCHEMA_V1_SQL = `
 CREATE TABLE IF NOT EXISTS app_settings (
@@ -264,6 +264,45 @@ export async function runMigrations(db: SQLiteAdapter): Promise<number> {
         CREATE INDEX IF NOT EXISTS idx_local_accounts_username ON local_accounts(username);
         CREATE INDEX IF NOT EXISTS idx_local_accounts_phone ON local_accounts(phone_normalized);
         CREATE INDEX IF NOT EXISTS idx_local_accounts_ext_id ON local_accounts(external_id);
+      `);
+      await db.execAsync(`PRAGMA user_version = 5;`);
+    });
+  }
+
+  if (currentVersion < 6) {
+    await db.withTransactionAsync(async () => {
+      await db.execAsync(`
+        CREATE TABLE IF NOT EXISTS know_more_messages (
+          id TEXT PRIMARY KEY NOT NULL,
+          owner_uid TEXT NOT NULL,
+          sender TEXT NOT NULL,
+          message_text TEXT NOT NULL,
+          intent TEXT,
+          response_mode TEXT,
+          source_attribution TEXT,
+          follow_up_question TEXT,
+          is_safety_escalation INTEGER NOT NULL DEFAULT 0,
+          created_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_know_more_messages_owner
+          ON know_more_messages(owner_uid, created_at);
+
+        CREATE TABLE IF NOT EXISTS know_more_faqs (
+          id TEXT PRIMARY KEY NOT NULL,
+          category TEXT NOT NULL,
+          language TEXT NOT NULL,
+          question TEXT NOT NULL,
+          answer TEXT NOT NULL,
+          follow_up TEXT,
+          keywords_json TEXT NOT NULL,
+          source_label TEXT NOT NULL,
+          is_urgent INTEGER NOT NULL DEFAULT 0,
+          updated_at TEXT NOT NULL
+        );
+
+        CREATE INDEX IF NOT EXISTS idx_know_more_faqs_lang
+          ON know_more_faqs(language, category);
       `);
       await db.execAsync(`PRAGMA user_version = ${LATEST_SCHEMA_VERSION};`);
     });

@@ -14,11 +14,15 @@ import {
   type RecordPeriodInput,
   type StudentTrackerSnapshot,
 } from '../db/repositories/studentTrackerRepo';
-import type {
-  MenstrualBaselineRow,
-  PeriodLogRow,
-  StudentScreeningHistoryRow,
-  SymptomLogRow,
+import { knowMoreRepo } from '../db/repositories/knowMoreRepo';
+import { dispatchKnowMoreMessage } from '../features/know-more/services/responseDispatcher';
+import {
+  generateUuidV4,
+  nowIsoUtc,
+  type MenstrualBaselineRow,
+  type PeriodLogRow,
+  type StudentScreeningHistoryRow,
+  type SymptomLogRow,
 } from '../db/types';
 import {
   FAQ_ANSWERS,
@@ -33,7 +37,6 @@ import {
   type StudentRecord,
   type SyncPendingItem,
 } from '../db/seedData';
-import { generateUuidV4 } from '../db/types';
 
 export type {
   AccountStatus,
@@ -247,6 +250,8 @@ interface ClinicalState {
   managedUsers: ManagedUser[];
   assignedSchools: AssignedSchool[];
   knowMoreMessages: KnowMoreMessage[];
+  knowMoreLoading: boolean;
+  knowMoreHistoryLoaded: boolean;
   activeStudentId: string | null;
   studentBaseline: MenstrualBaselineRow | null;
   studentPeriodLogs: PeriodLogRow[];
@@ -278,6 +283,12 @@ interface ClinicalState {
   markFollowUpDone: (followUpId: string) => void;
   addFollowUpNote: (followUpId: string, note: string) => void;
   generateReportForStudent: (studentId?: string) => HealthReportItem;
+  loadKnowMoreHistory: (ownerUid?: string) => Promise<void>;
+  sendKnowMoreMessage: (
+    text: string,
+    isOfflineOverride?: boolean,
+  ) => Promise<void>;
+  clearKnowMoreHistory: (ownerUid?: string) => Promise<void>;
   askKnowMore: (question: string, isOffline: boolean) => void;
   syncManagedUsersFromCloud: () => Promise<{
     ok: boolean;
@@ -300,6 +311,8 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
   managedUsers: [],
   assignedSchools: [],
   knowMoreMessages: [],
+  knowMoreLoading: false,
+  knowMoreHistoryLoaded: false,
   activeStudentId: null,
   studentBaseline: null,
   studentPeriodLogs: [],
@@ -333,6 +346,21 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
             .loadStudentTrackerSnapshot(currentActive)
             .catch(() => null)
         : null;
+      const ownerUid = useAppStore.getState().activeUser?.uid ?? 'guest';
+      const savedMessages = await knowMoreRepo
+        .getRecentMessages(ownerUid)
+        .catch(() => []);
+      const mappedMessages: KnowMoreMessage[] = savedMessages.map((m) => ({
+        id: m.id,
+        sender: m.sender,
+        text: m.message_text,
+        intent: m.intent ?? undefined,
+        mode: (m.response_mode as KnowMoreMessage['mode']) ?? undefined,
+        sourceAttribution: m.source_attribution ?? undefined,
+        followUpQuestion: m.follow_up_question ?? undefined,
+        isSafetyEscalation: m.is_safety_escalation === 1,
+        createdAt: m.created_at,
+      }));
       set({
         hydrated: true,
         students: snapshot.students,
@@ -348,6 +376,8 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
         studentPeriodLogs: tracker?.periodLogs ?? [],
         studentSymptomLogs: tracker?.symptomLogs ?? [],
         studentScreeningHistory: tracker?.screeningHistory ?? [],
+        knowMoreMessages: mappedMessages,
+        knowMoreHistoryLoaded: true,
       });
     } catch {
       set({ hydrated: true });
@@ -788,34 +818,124 @@ export const useClinicalStore = create<ClinicalState>((set, get) => ({
     return res;
   },
 
-  askKnowMore: (question, isOffline) => {
-    const trimmed = question.trim();
+  loadKnowMoreHistory: async (ownerUidOverride) => {
+    const ownerUid =
+      ownerUidOverride ?? useAppStore.getState().activeUser?.uid ?? 'guest';
+    try {
+      await initDatabase();
+      await knowMoreRepo.ensureFaqsSeeded();
+      const rows = await knowMoreRepo.getRecentMessages(ownerUid);
+      set({
+        knowMoreMessages: rows.map((m) => ({
+          id: m.id,
+          sender: m.sender,
+          text: m.message_text,
+          intent: m.intent ?? undefined,
+          mode: (m.response_mode as KnowMoreMessage['mode']) ?? undefined,
+          sourceAttribution: m.source_attribution ?? undefined,
+          followUpQuestion: m.follow_up_question ?? undefined,
+          isSafetyEscalation: m.is_safety_escalation === 1,
+          createdAt: m.created_at,
+        })),
+        knowMoreHistoryLoaded: true,
+      });
+    } catch {
+      set({ knowMoreHistoryLoaded: true });
+    }
+  },
+
+  sendKnowMoreMessage: async (text, isOfflineOverride) => {
+    const trimmed = text.trim();
     if (!trimmed) return;
-    const matchedKey = Object.keys(FAQ_ANSWERS).find((k) =>
-      trimmed.toLowerCase().includes(k.toLowerCase().split(' ')[0]),
-    );
-    const answer = isOffline
-      ? matchedKey
-        ? `${FAQ_ANSWERS[matchedKey]} (Offline saved guide)`
-        : 'Queued for online RAG assistant. Meanwhile, review saved nutrition and hygiene tips.'
-      : matchedKey
-        ? FAQ_ANSWERS[matchedKey]
-        : 'Iron-rich foods (spinach, lentils, jaggery, dates) paired with vitamin C (lemon, amla) support healthy hemoglobin. Seek PHC advice for persistent fatigue or heavy bleeding.';
+
+    const appState = useAppStore.getState();
+    const ownerUid = appState.activeUser?.uid ?? 'guest';
+    const language = appState.language ?? 'en';
+    const isOffline =
+      typeof isOfflineOverride === 'boolean'
+        ? isOfflineOverride
+        : appState.isOffline;
+
+    const userMsg: KnowMoreMessage = {
+      id: generateUuidV4(),
+      sender: 'user',
+      text: trimmed,
+      createdAt: nowIsoUtc(),
+    };
 
     set((state) => ({
-      knowMoreMessages: [
-        ...state.knowMoreMessages,
-        {
-          id: generateUuidV4(),
-          question: trimmed,
-          answer,
-          sourceNote: isOffline
-            ? 'Offline • Saved guidance / queued'
-            : 'Answered from trusted sources',
-          queuedOffline: isOffline,
-        },
-      ],
+      knowMoreMessages: [...state.knowMoreMessages, userMsg],
+      knowMoreLoading: true,
     }));
+
+    persistInBackground(async () => {
+      await knowMoreRepo.saveMessage({
+        id: userMsg.id,
+        ownerUid,
+        sender: 'user',
+        messageText: userMsg.text,
+        createdAt: userMsg.createdAt,
+      });
+    });
+
+    try {
+      await initDatabase().catch(() => undefined);
+      const reply = await dispatchKnowMoreMessage({
+        message: trimmed,
+        language,
+        isOffline,
+      });
+
+      const assistantMsg: KnowMoreMessage = {
+        id: generateUuidV4(),
+        sender: 'assistant',
+        text: reply.text,
+        intent: reply.intent,
+        mode: reply.mode,
+        sourceAttribution: reply.sourceAttribution,
+        followUpQuestion: reply.followUpQuestion,
+        isSafetyEscalation: reply.isSafetyEscalation,
+        createdAt: nowIsoUtc(),
+      };
+
+      set((state) => ({
+        knowMoreMessages: [...state.knowMoreMessages, assistantMsg],
+        knowMoreLoading: false,
+      }));
+
+      persistInBackground(async () => {
+        await knowMoreRepo.saveMessage({
+          id: assistantMsg.id,
+          ownerUid,
+          sender: 'assistant',
+          messageText: assistantMsg.text,
+          intent: assistantMsg.intent,
+          responseMode: assistantMsg.mode,
+          sourceAttribution: assistantMsg.sourceAttribution,
+          followUpQuestion: assistantMsg.followUpQuestion,
+          isSafetyEscalation: assistantMsg.isSafetyEscalation,
+          createdAt: assistantMsg.createdAt,
+        });
+      });
+    } catch {
+      set({ knowMoreLoading: false });
+    }
+  },
+
+  clearKnowMoreHistory: async (ownerUidOverride) => {
+    const ownerUid =
+      ownerUidOverride ?? useAppStore.getState().activeUser?.uid ?? 'guest';
+    set({ knowMoreMessages: [] });
+    try {
+      await initDatabase();
+      await knowMoreRepo.clearMessages(ownerUid);
+    } catch {
+      // Non-fatal in test/preview environments
+    }
+  },
+
+  askKnowMore: (question, isOffline) => {
+    void get().sendKnowMoreMessage(question, isOffline);
   },
 
   approveUser: (userId) => {

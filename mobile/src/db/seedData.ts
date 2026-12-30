@@ -77,10 +77,14 @@ export interface AssignedSchool {
 
 export interface KnowMoreMessage {
   id: string;
-  question: string;
-  answer: string;
-  sourceNote: string;
-  queuedOffline?: boolean;
+  sender: 'user' | 'assistant';
+  text: string;
+  intent?: string;
+  mode?: 'local' | 'online_rag' | 'offline_faq' | 'offline_fallback';
+  sourceAttribution?: string;
+  followUpQuestion?: string;
+  isSafetyEscalation?: boolean;
+  createdAt: string;
 }
 
 export const FAQ_ANSWERS: Record<string, string> = {

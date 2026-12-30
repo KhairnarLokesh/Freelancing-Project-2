@@ -33,7 +33,7 @@ export const SettingsScreen: React.FC = () => {
   return (
     <BerryHeaderLayout
       title="Settings"
-      subtitle={activeUser?.identifier ?? 'SakhiCare Account'}
+      subtitle={activeUser?.identifier ?? 'Sakhi Care Account'}
       onBack={() => navigation.goBack()}
       footer={
         <PrimaryButton
@@ -116,9 +116,9 @@ export const SettingsScreen: React.FC = () => {
 
         <Pressable
           style={[styles.row, styles.rowLast]}
-          onPress={() => setInfoToast('SakhiCare Version 1.0')}
+          onPress={() => setInfoToast('Sakhi Care Version 1.0')}
         >
-          <Text style={styles.rowLabel}>About SakhiCare</Text>
+          <Text style={styles.rowLabel}>About Sakhi Care</Text>
           <View style={styles.rowRight}>
             <Text style={styles.rowValue}>Version 1.0</Text>
             <ChevronRight size={18} color={colors.textSecondary} />

@@ -76,7 +76,7 @@ export function predictNextPeriod(params: {
       daysUntilNext: null,
       nextPeriodIso: null,
       headline: 'Log your latest period date',
-      subline: 'Update your start date so SakhiCare can track your cycle gently.',
+      subline: 'Update your start date so Sakhi Care can track your cycle gently.',
     };
   }
 
@@ -208,6 +208,6 @@ export function getDoctorSuggestions(params: {
     tone: 'info',
     title: 'Looking steady!',
     message:
-      'Keep logging each cycle and how you feel—even a quick check-in once a month helps SakhiCare spot early changes for you.',
+      'Keep logging each cycle and how you feel—even a quick check-in once a month helps Sakhi Care spot early changes for you.',
   };
 }

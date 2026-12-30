@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "SakhiCare",
+    "appName": "Sakhi Care",
     "tagline": "AI-Based Offline Menstrual Health & Anemia Risk Monitoring",
     "offline": "Offline",
     "online": "Online",
@@ -35,7 +35,7 @@
     "continue": "Continue"
   },
   "welcome": {
-    "title": "Welcome to SakhiCare",
+    "title": "Welcome to Sakhi Care",
     "description": "Offline menstrual health and anemia screening.",
     "login": "Login",
     "register": "Register",
@@ -51,7 +51,7 @@
     "forgotPassword": "Forgot password?",
     "forgotPasswordNotice": "Password reset requires internet or your school admin.",
     "loginButton": "Login",
-    "newUserPrompt": "New to SakhiCare?",
+    "newUserPrompt": "New to Sakhi Care?",
     "registerLink": "Register",
     "changeRole": "Change role",
     "studentEmailLabel": "Student Username or Mobile",
@@ -204,5 +204,34 @@
     "nextScreenHint": "Next screen in Screens (1).pdf: {{screen}}",
     "switchRoleLabel": "Test another role redirection:",
     "logout": "Log out to Welcome"
+  },
+  "knowMore": {
+    "title": "Know More",
+    "assistantName": "Sakhi AI",
+    "assistantSubtitle": "Your friendly health companion 💗",
+    "statusOnline": "Online · Ready to chat",
+    "statusOffline": "Offline · Saved health guidance available",
+    "offlineBanner": "You're offline right now, so I'm sharing guidance from saved health tips. Greetings and basic chats work anytime!",
+    "offlineBadge": "Offline guide",
+    "onlineSourcePrefix": "Source",
+    "followUpLabel": "Ask next:",
+    "typing": "Sakhi AI is thinking…",
+    "tryAsking": "Try asking",
+    "inputPlaceholder": "Ask me anything about periods, food, or wellness...",
+    "sendLabel": "Send message",
+    "clearChat": "Clear chat",
+    "clearChatConfirmTitle": "Clear chat history?",
+    "clearChatConfirmBody": "This will remove your saved conversation from this device.",
+    "cancel": "Cancel",
+    "confirmClear": "Clear",
+    "safetyNote": "Educational support only — not a medical diagnosis.",
+    "suggestedQuestions": [
+      "Why do periods hurt?",
+      "How can I maintain menstrual hygiene?",
+      "What foods are rich in iron?",
+      "What are the signs of anemia?",
+      "How can I manage period cramps?",
+      "Why do I feel tired during periods?"
+    ]
   }
 }
