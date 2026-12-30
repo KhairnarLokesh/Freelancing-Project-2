@@ -204,5 +204,34 @@
     "nextScreenHint": "Next screen in Screens (1).pdf: {{screen}}",
     "switchRoleLabel": "Test another role redirection:",
     "logout": "Log out to Welcome"
+  },
+  "knowMore": {
+    "title": "Know More",
+    "assistantName": "SakhiCare Friend",
+    "assistantSubtitle": "Menstrual Health & Wellness Companion",
+    "statusOnline": "Online · Ready to chat",
+    "statusOffline": "Offline · Saved health guidance available",
+    "offlineBanner": "You're offline right now, so I'm sharing guidance from saved health tips. Greetings and basic chats work anytime!",
+    "offlineBadge": "Offline guide",
+    "onlineSourcePrefix": "Source",
+    "followUpLabel": "Ask next:",
+    "typing": "SakhiCare Friend is thinking…",
+    "tryAsking": "Try asking",
+    "inputPlaceholder": "Ask me anything about periods, food, or wellness...",
+    "sendLabel": "Send message",
+    "clearChat": "Clear chat",
+    "clearChatConfirmTitle": "Clear chat history?",
+    "clearChatConfirmBody": "This will remove your saved conversation from this device.",
+    "cancel": "Cancel",
+    "confirmClear": "Clear",
+    "safetyNote": "Educational support only — not a medical diagnosis.",
+    "suggestedQuestions": [
+      "Why do periods hurt?",
+      "How can I maintain menstrual hygiene?",
+      "What foods are rich in iron?",
+      "What are the signs of anemia?",
+      "How can I manage period cramps?",
+      "Why do I feel tired during periods?"
+    ]
   }
 }

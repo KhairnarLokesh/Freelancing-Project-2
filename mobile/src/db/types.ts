@@ -140,3 +140,29 @@ export interface LocalAccountRow {
   pending_firebase_provision: number; // 0 | 1
   updated_at: string;
 }
+
+export interface KnowMoreChatRow {
+  id: string;
+  owner_uid: string;
+  sender: 'user' | 'assistant';
+  message_text: string;
+  intent: string | null;
+  response_mode: string | null;
+  source_attribution: string | null;
+  follow_up_question: string | null;
+  is_safety_escalation: number; // 0 | 1
+  created_at: string;
+}
+
+export interface KnowMoreFaqRow {
+  id: string;
+  category: string;
+  language: string;
+  question: string;
+  answer: string;
+  follow_up: string | null;
+  keywords_json: string;
+  source_label: string;
+  is_urgent: number; // 0 | 1
+  updated_at: string;
+}
