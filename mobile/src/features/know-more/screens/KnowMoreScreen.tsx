@@ -34,6 +34,9 @@ export const KnowMoreScreen: React.FC = () => {
   const navigation = useNavigation();
   const layout = useResponsiveLayout();
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const messagesListOffsetRef = useRef<number>(0);
+  const pendingScrollUserMsgIdRef = useRef<string | null>(null);
+  const lastSeenUserMsgIdRef = useRef<string | null>(null);
 
   const language = useAppStore((s) => s.language);
   const isOffline = useAppStore((s) => s.isOffline);
@@ -52,11 +55,16 @@ export const KnowMoreScreen: React.FC = () => {
   }, [activeUid, loadKnowMoreHistory]);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      scrollRef.current?.scrollToEnd({ animated: true });
-    }, 80);
-    return () => clearTimeout(timer);
-  }, [messages.length, knowMoreLoading]);
+    const lastMsg = messages[messages.length - 1];
+    if (
+      lastMsg &&
+      lastMsg.sender === 'user' &&
+      lastMsg.id !== lastSeenUserMsgIdRef.current
+    ) {
+      lastSeenUserMsgIdRef.current = lastMsg.id;
+      pendingScrollUserMsgIdRef.current = lastMsg.id;
+    }
+  }, [messages]);
 
   const handleSend = (overrideText?: string) => {
     const target = (overrideText ?? draft).trim();
@@ -179,13 +187,37 @@ export const KnowMoreScreen: React.FC = () => {
 
             {/* Conversation History */}
             {messages.length > 0 ? (
-              <View style={styles.messagesList}>
+              <View
+                style={styles.messagesList}
+                onLayout={(e) => {
+                  messagesListOffsetRef.current = e.nativeEvent.layout.y;
+                }}
+              >
                 {messages.map((msg) => (
-                  <ChatBubble
+                  <View
                     key={msg.id}
-                    message={msg}
-                    onPressFollowUp={(q) => handleSend(q)}
-                  />
+                    testID={`know-more-msg-${msg.id}`}
+                    onLayout={(e) => {
+                      if (pendingScrollUserMsgIdRef.current === msg.id) {
+                        const targetY = Math.max(
+                          0,
+                          messagesListOffsetRef.current +
+                            e.nativeEvent.layout.y -
+                            12,
+                        );
+                        pendingScrollUserMsgIdRef.current = null;
+                        scrollRef.current?.scrollTo({
+                          y: targetY,
+                          animated: true,
+                        });
+                      }
+                    }}
+                  >
+                    <ChatBubble
+                      message={msg}
+                      onPressFollowUp={(q) => handleSend(q)}
+                    />
+                  </View>
                 ))}
               </View>
             ) : null}

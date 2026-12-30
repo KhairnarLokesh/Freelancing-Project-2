@@ -175,4 +175,42 @@ describe('Know More Conversational AI Assistant — Integration Tests', () => {
       expect(getByText(/आपका बहुत-बहुत स्वागत है/i)).toBeTruthy();
     });
   });
+
+  it('scrolls to the newly selected predefined user message near the top without calling scrollToEnd', async () => {
+    const { ScrollView } = require('react-native');
+    const scrollToSpy = jest.spyOn(ScrollView.prototype, 'scrollTo');
+    const scrollToEndSpy = jest.spyOn(ScrollView.prototype, 'scrollToEnd');
+
+    const { getByTestId, getByText } = await render(
+      <NavigationContainer>
+        <KnowMoreAssistantScreen />
+      </NavigationContainer>,
+    );
+
+    await fireEvent.press(getByTestId('know-more-topic-0'));
+
+    await waitFor(() => {
+      expect(getByText(/uterus contracts to shed its lining/i)).toBeTruthy();
+    });
+
+    const userMsg = useClinicalStore
+      .getState()
+      .knowMoreMessages.find((m) => m.sender === 'user');
+    expect(userMsg).toBeTruthy();
+
+    await act(async () => {
+      fireEvent(getByTestId(`know-more-msg-${userMsg!.id}`), 'layout', {
+        nativeEvent: { layout: { y: 180, height: 48 } },
+      });
+    });
+
+    expect(scrollToEndSpy).not.toHaveBeenCalled();
+    expect(scrollToSpy).toHaveBeenCalledWith({
+      y: 168,
+      animated: true,
+    });
+
+    scrollToSpy.mockRestore();
+    scrollToEndSpy.mockRestore();
+  });
 });
