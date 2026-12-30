@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "SakhiCare",
+    "appName": "Sakhi Care",
     "tagline": "एआय-आधारित ऑफलाइन मासिक पाळी आरोग्य आणि ॲनिमिया जोखीम तपासणी",
     "offline": "ऑफलाइन",
     "online": "ऑनलाइन",
@@ -35,7 +35,7 @@
     "continue": "पुढे जा"
   },
   "welcome": {
-    "title": "SakhiCare मध्ये स्वागत आहे",
+    "title": "Sakhi Care मध्ये स्वागत आहे",
     "description": "इंटरनेटशिवायही किशोरवयीन मुलींमध्ये ॲनिमियाच्या जोखमीची तपासणी करा, मासिक पाळीचे आरोग्य नोंदवा आणि पाठपुरावा करा.",
     "login": "लॉगिन",
     "register": "नोंदणी करा",
@@ -51,7 +51,7 @@
     "forgotPassword": "पासवर्ड विसरलात?",
     "forgotPasswordNotice": "ऑफलाइन मोड: पासवर्ड रीसेट करण्यासाठी इंटरनेट कनेक्शन किंवा शाळा प्रशासकाची मदत आवश्यक आहे.",
     "loginButton": "लॉगिन",
-    "newUserPrompt": "SakhiCare वर नवीन आहात?",
+    "newUserPrompt": "Sakhi Care वर नवीन आहात?",
     "registerLink": "नोंदणी करा",
     "changeRole": "भूमिका बदला",
     "studentEmailLabel": "विद्यार्थिनी युझरनेम किंवा मोबाईल",

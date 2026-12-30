@@ -299,9 +299,9 @@ export const OFFLINE_FAQ_SEEDS: OfflineFaqSeed[] = [
       mr: 'पाळी सुरू झाल्यानंतर पहिल्या 1 ते 2 वर्षांत शरीर जुळवून घेत असल्याने पाळी थोडी मागे-पुढे येणे पूर्णपणे सामान्य आहे! मात्र, 90 दिवस किंवा त्याहून अधिक काळ पाळी न आल्यास डॉक्टर किंवा आरोग्य सेविकेचा सल्ला घेणे चांगले.',
     },
     followUp: {
-      en: 'Tracking your start date in SakhiCare helps you spot your own rhythm over time. Would you like to log a period or check your cycle summary?',
-      hi: 'SakhiCare में तारीख दर्ज करने से आपको अपने चक्र को समझने में मदद मिलती है। क्या आप अपना पीरियड लॉग करना चाहेंगी?',
-      mr: 'SakhiCare मध्ये तारीख नोंदवल्याने तुमचे मासिक चक्र समजण्यास मदत होते. तुम्हाला तुमची पाळी नोंदवायची आहे का?',
+      en: 'Tracking your start date in Sakhi Care helps you spot your own rhythm over time. Would you like to log a period or check your cycle summary?',
+      hi: 'Sakhi Care में तारीख दर्ज करने से आपको अपने चक्र को समझने में मदद मिलती है। क्या आप अपना पीरियड लॉग करना चाहेंगी?',
+      mr: 'Sakhi Care मध्ये तारीख नोंदवल्याने तुमचे मासिक चक्र समजण्यास मदत होते. तुम्हाला तुमची पाळी नोंदवायची आहे का?',
     },
     sourceLabel: {
       en: 'Saved Health Guide · Cycle Rhythm',

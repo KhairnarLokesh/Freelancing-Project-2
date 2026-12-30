@@ -144,7 +144,7 @@ export function buildReportPdfHtml(ctx: StructuredReportContext): string {
 <body>
   <div class="header">
     <div>
-      <h1>SakhiCare — School Screening Summary</h1>
+      <h1>Sakhi Care — School Screening Summary</h1>
       <p>${escapeHtml(report.title)} • ${escapeHtml(report.subtitle)} • Offline Local Record</p>
     </div>
     <div>Report #${escapeHtml(report.id.slice(0, 8).toUpperCase())}</div>
@@ -162,7 +162,7 @@ export function buildReportPdfHtml(ctx: StructuredReportContext): string {
     <tbody>${rowsHtml}</tbody>
   </table>
   <div class="disclaimer">
-    <strong>Preliminary Screening Notice:</strong> SakhiCare outputs support school health tracking and early referral only. They are not a medical diagnosis.
+    <strong>Preliminary Screening Notice:</strong> Sakhi Care outputs support school health tracking and early referral only. They are not a medical diagnosis.
   </div>
 </body>
 </html>`;
@@ -255,7 +255,7 @@ export function buildReportPdfHtml(ctx: StructuredReportContext): string {
         <path d="M16 7C16 7 10 13.5 10 18.2C10 21.5 12.7 24 16 24C19.3 24 22 21.5 22 18.2C22 13.5 16 7 16 7Z" fill="#FFFFFF"/>
       </svg>
       <div>
-        <h1>SakhiCare Health Screening Report</h1>
+        <h1>Sakhi Care Health Screening Report</h1>
         <p>Adolescent Menstrual Health &amp; Preliminary Anemia Risk Card (NHM / WHO Aligned)</p>
       </div>
     </div>
@@ -342,7 +342,7 @@ export function buildReportPdfHtml(ctx: StructuredReportContext): string {
   </div>
 
   <div class="disclaimer">
-    <strong>Preliminary Screening Disclaimer:</strong> This SakhiCare report is a preliminary screening summary for awareness and referral support only. It is not a medical diagnosis.
+    <strong>Preliminary Screening Disclaimer:</strong> This Sakhi Care report is a preliminary screening summary for awareness and referral support only. It is not a medical diagnosis.
   </div>
 </body>
 </html>`;

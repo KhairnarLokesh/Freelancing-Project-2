@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "SakhiCare",
+    "appName": "Sakhi Care",
     "tagline": "एआई-आधारित ऑफ़लाइन मासिक धर्म स्वास्थ्य और एनीमिया जोखिम निगरानी",
     "offline": "ऑफ़लाइन",
     "online": "ऑनलाइन",
@@ -35,7 +35,7 @@
     "continue": "जारी रखें"
   },
   "welcome": {
-    "title": "SakhiCare में आपका स्वागत है",
+    "title": "Sakhi Care में आपका स्वागत है",
     "description": "बिना इंटरनेट के भी किशोरियों में एनीमिया जोखिम की जांच करें, मासिक धर्म स्वास्थ्य ट्रैक करें और फॉलो-अप करें।",
     "login": "लॉगिन",
     "register": "रजिस्टर करें",
@@ -51,7 +51,7 @@
     "forgotPassword": "पासवर्ड भूल गए?",
     "forgotPasswordNotice": "ऑफ़लाइन मोड: पासवर्ड रीसेट करने के लिए इंटरनेट कनेक्शन या स्कूल प्रशासक की सहायता आवश्यक है।",
     "loginButton": "लॉगिन",
-    "newUserPrompt": "SakhiCare पर नए हैं?",
+    "newUserPrompt": "Sakhi Care पर नए हैं?",
     "registerLink": "रजिस्टर करें",
     "changeRole": "भूमिका बदलें",
     "studentEmailLabel": "छात्रा यूज़रनेम या मोबाइल नंबर",

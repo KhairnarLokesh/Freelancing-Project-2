@@ -41,9 +41,9 @@ const URGENT_RED_FLAG_KEYWORDS = [
 ];
 
 const SAFETY_ESCALATION_NOTE: Record<SupportedLanguage, string> = {
-  en: '⚠️ Note: Because these symptoms sound concerning, please speak with a parent, teacher, or visit your nearest Primary Health Centre (PHC) / doctor promptly. SakhiCare provides educational guidance only and cannot diagnose conditions.',
-  hi: '⚠️ ध्यान दें: ये लक्षण गंभीर हो सकते हैं, इसलिए कृपया तुरंत अपने माता-पिता, शिक्षिका या नज़दीकी प्राथमिक स्वास्थ्य केंद्र (PHC) के डॉक्टर से बात करें। SakhiCare केवल शैक्षिक जानकारी देता है, चिकित्सीय निदान नहीं।',
-  mr: '⚠️ महत्त्वाचे: ही लक्षणे गंभीर असू शकतात, त्यामुळे कृपया लगेच पालक, शिक्षिका किंवा जवळच्या प्राथमिक आरोग्य केंद्रातील (PHC) डॉक्टरांशी संपर्क साधा. SakhiCare केवळ शैक्षणिक माहिती देते, वैद्यकीय निदान करत नाही.',
+  en: '⚠️ Note: Because these symptoms sound concerning, please speak with a parent, teacher, or visit your nearest Primary Health Centre (PHC) / doctor promptly. Sakhi Care provides educational guidance only and cannot diagnose conditions.',
+  hi: '⚠️ ध्यान दें: ये लक्षण गंभीर हो सकते हैं, इसलिए कृपया तुरंत अपने माता-पिता, शिक्षिका या नज़दीकी प्राथमिक स्वास्थ्य केंद्र (PHC) के डॉक्टर से बात करें। Sakhi Care केवल शैक्षिक जानकारी देता है, चिकित्सीय निदान नहीं।',
+  mr: '⚠️ महत्त्वाचे: ही लक्षणे गंभीर असू शकतात, त्यामुळे कृपया लगेच पालक, शिक्षिका किंवा जवळच्या प्राथमिक आरोग्य केंद्रातील (PHC) डॉक्टरांशी संपर्क साधा. Sakhi Care केवळ शैक्षणिक माहिती देते, वैद्यकीय निदान करत नाही.',
 };
 
 function hasUrgentSafetySignal(normalizedText: string): boolean {

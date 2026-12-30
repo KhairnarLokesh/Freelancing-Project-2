@@ -26,21 +26,21 @@ const GENERAL_GUIDANCE_FALLBACK: Record<
       'Taking care of your menstrual health starts with steady habits—eating iron-rich foods like leafy greens, lentils, jaggery, and dates paired with vitamin C (lemon or amla), staying hydrated, and changing pads every 4 to 6 hours. If you ever notice ongoing fatigue, dizziness, or very heavy bleeding, please check in with a healthcare worker or PHC doctor.',
     followUp:
       'Would you like to know more about period comfort, hygiene, or iron-rich foods?',
-    source: 'SakhiCare Trusted Health Guide (WHO / NHM)',
+    source: 'Sakhi Care Trusted Health Guide (WHO / NHM)',
   },
   hi: {
     answer:
       'मासिक धर्म स्वास्थ्य की देखभाल नियमित अच्छी आदतों से होती है—हरी पत्तेदार सब्ज़ियाँ, दाल, गुड़ और खजूर को विटामिन C (नींबू या आंवला) के साथ खाएं, पर्याप्त पानी पिएं और हर 4 से 6 घंटे में पैड बदलें। यदि लगातार थकान, चक्कर या बहुत भारी ब्लीडिंग हो, तो स्वास्थ्य कार्यकर्ता या PHC डॉक्टर से मिलें।',
     followUp:
       'क्या आप पीरियड के दर्द से राहत, स्वच्छता या आयरन युक्त भोजन के बारे में अधिक जानना चाहेंगी?',
-    source: 'SakhiCare विश्वसनीय स्वास्थ्य मार्गदर्शिका (WHO / NHM)',
+    source: 'Sakhi Care विश्वसनीय स्वास्थ्य मार्गदर्शिका (WHO / NHM)',
   },
   mr: {
     answer:
       'मासिक पाळीच्या आरोग्याची काळजी दैनंदिन सवयींपासून सुरू होते—पालक, डाळी, गूळ आणि खजूर यांसारखे लोहयुक्त पदार्थ व्हिटॅमिन C (लिंबू किंवा आवळा) सोबत घ्या, भरपूर पाणी प्या आणि दर 4 ते 6 तासांनी पॅड बदला. सतत थकवा, चक्कर किंवा खूप जास्त रक्तस्त्राव जाणवल्यास आरोग्य सेविका किंवा PHC डॉक्टरांचा सल्ला घ्या.',
     followUp:
       'तुम्हाला पाळीतील आराम, स्वच्छता किंवा लोहयुक्त आहाराबद्दल अधिक जाणून घ्यायला आवडेल का?',
-    source: 'SakhiCare विश्वासार्ह आरोग्य मार्गदर्शिका (WHO / NHM)',
+    source: 'Sakhi Care विश्वासार्ह आरोग्य मार्गदर्शिका (WHO / NHM)',
   },
 };
 
@@ -83,7 +83,7 @@ function scoreKnowledgeArticle(
 
 /**
  * Queries an optional external RAG endpoint if configured via `EXPO_PUBLIC_KNOW_MORE_RAG_URL`,
- * otherwise retrieves relevant context from SakhiCare's curated WHO/NHM knowledge base.
+ * otherwise retrieves relevant context from Sakhi Care's curated WHO/NHM knowledge base.
  * Never fabricates citations, never diagnoses anemia, and handles retrieval failures gracefully.
  */
 export async function queryOnlineRAG(params: {
@@ -126,7 +126,7 @@ export async function queryOnlineRAG(params: {
               ? data.source.trim()
               : Array.isArray(data.sources) && data.sources.length > 0
                 ? data.sources.map(String).filter(Boolean).join(', ')
-                : 'SakhiCare Online Health Knowledge Base';
+                : 'Sakhi Care Online Health Knowledge Base';
 
           return {
             answer: answerText,

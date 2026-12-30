@@ -11,7 +11,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
-import { Sparkles, Trash2 } from 'lucide-react-native';
+import { ArrowDown, Sparkles, Trash2 } from 'lucide-react-native';
 import { useTranslation } from 'react-i18next';
 import { OfflineTopBar } from '../../../components/OfflineTopBar';
 import { SakhiLogo } from '../../../components/SakhiLogo';
@@ -49,6 +49,8 @@ export const KnowMoreScreen: React.FC = () => {
   const clearKnowMoreHistory = useClinicalStore((s) => s.clearKnowMoreHistory);
 
   const [draft, setDraft] = useState('');
+  const [showScrollToBottom, setShowScrollToBottom] = useState(false);
+  const isProgrammaticScrollRef = useRef(false);
 
   useEffect(() => {
     void loadKnowMoreHistory(activeUid);
@@ -154,19 +156,57 @@ export const KnowMoreScreen: React.FC = () => {
           style={[styles.flex, centeredStyle]}
           behavior={Platform.OS === 'ios' ? 'padding' : undefined}
         >
-          <ScrollView
-            ref={scrollRef}
-            contentContainerStyle={[
-              styles.scrollContent,
-              {
-                paddingTop: layout.isShort ? spacing.md : spacing.lg,
-                gap: layout.isCompact ? spacing.sm + 2 : spacing.md,
-              },
-            ]}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-            showsVerticalScrollIndicator={false}
-          >
+          <View style={styles.scrollWrapper}>
+            <ScrollView
+              testID="know-more-scroll-view"
+              ref={scrollRef}
+              contentContainerStyle={[
+                styles.scrollContent,
+                {
+                  paddingTop: layout.isShort ? spacing.md : spacing.lg,
+                  gap: layout.isCompact ? spacing.sm + 2 : spacing.md,
+                },
+              ]}
+              keyboardShouldPersistTaps="handled"
+              keyboardDismissMode="on-drag"
+              showsVerticalScrollIndicator={false}
+              scrollEventThrottle={16}
+              onScrollBeginDrag={() => {
+                isProgrammaticScrollRef.current = false;
+              }}
+              onScroll={(e) => {
+                const { contentOffset, contentSize, layoutMeasurement } =
+                  e.nativeEvent;
+                const distanceFromBottom =
+                  contentSize.height -
+                  (contentOffset.y + layoutMeasurement.height);
+
+                if (isProgrammaticScrollRef.current) {
+                  if (distanceFromBottom <= 24) {
+                    isProgrammaticScrollRef.current = false;
+                    setShowScrollToBottom((prev) => (prev ? false : prev));
+                  }
+                  return;
+                }
+
+                const shouldShow = distanceFromBottom > 150;
+                setShowScrollToBottom((prev) =>
+                  prev === shouldShow ? prev : shouldShow,
+                );
+              }}
+              onMomentumScrollEnd={(e) => {
+                if (!isProgrammaticScrollRef.current) return;
+                const { contentOffset, contentSize, layoutMeasurement } =
+                  e.nativeEvent;
+                const distanceFromBottom =
+                  contentSize.height -
+                  (contentOffset.y + layoutMeasurement.height);
+                isProgrammaticScrollRef.current = false;
+                if (distanceFromBottom <= 24) {
+                  setShowScrollToBottom((prev) => (prev ? false : prev));
+                }
+              }}
+            >
             <ConnectionStatus isOffline={isOffline} />
 
             {/* Friendly Welcome Message Card */}
@@ -230,7 +270,28 @@ export const KnowMoreScreen: React.FC = () => {
             />
 
             <Text style={styles.safetyFooter}>{t('knowMore.safetyNote')}</Text>
-          </ScrollView>
+            </ScrollView>
+
+            {showScrollToBottom ? (
+              <View style={styles.floatingBtnContainer} pointerEvents="box-none">
+                <Pressable
+                  testID="know-more-scroll-bottom-btn"
+                  accessibilityRole="button"
+                  accessibilityLabel="Scroll to bottom"
+                  onPress={() => {
+                    isProgrammaticScrollRef.current = true;
+                    scrollRef.current?.scrollToEnd({ animated: true });
+                  }}
+                  style={({ pressed }) => [
+                    styles.floatingScrollBtn,
+                    pressed && { opacity: 0.85 },
+                  ]}
+                >
+                  <ArrowDown size={24} color="#FFFFFF" />
+                </Pressable>
+              </View>
+            ) : null}
+          </View>
 
           <View
             style={[
@@ -258,6 +319,30 @@ const styles = StyleSheet.create({
   },
   flex: {
     flex: 1,
+  },
+  scrollWrapper: {
+    flex: 1,
+    position: 'relative',
+  },
+  floatingBtnContainer: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    bottom: 12,
+    alignItems: 'center',
+  },
+  floatingScrollBtn: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: '#AD286B',
+    alignItems: 'center',
+    justifyContent: 'center',
+    elevation: 5,
+    shadowColor: '#000000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
   },
   berryHeader: {
     backgroundColor: KNOW_MORE_THEME.primary,

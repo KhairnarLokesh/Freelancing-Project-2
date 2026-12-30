@@ -80,7 +80,7 @@ describe('Offline PDF Report Generation (Phase 3)', () => {
       redactPii: false,
     });
 
-    expect(html).toContain('SakhiCare');
+    expect(html).toContain('Sakhi Care');
     expect(html).toContain('Preliminary Screening');
     expect(html).toContain('Not recorded (never estimated)');
     expect(html).toContain('Student &amp; School Particulars');

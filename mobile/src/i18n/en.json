@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "SakhiCare",
+    "appName": "Sakhi Care",
     "tagline": "AI-Based Offline Menstrual Health & Anemia Risk Monitoring",
     "offline": "Offline",
     "online": "Online",
@@ -35,7 +35,7 @@
     "continue": "Continue"
   },
   "welcome": {
-    "title": "Welcome to SakhiCare",
+    "title": "Welcome to Sakhi Care",
     "description": "Offline menstrual health and anemia screening.",
     "login": "Login",
     "register": "Register",
@@ -51,7 +51,7 @@
     "forgotPassword": "Forgot password?",
     "forgotPasswordNotice": "Password reset requires internet or your school admin.",
     "loginButton": "Login",
-    "newUserPrompt": "New to SakhiCare?",
+    "newUserPrompt": "New to Sakhi Care?",
     "registerLink": "Register",
     "changeRole": "Change role",
     "studentEmailLabel": "Student Username or Mobile",

@@ -72,9 +72,9 @@ export const GREETING_RULES: GreetingRule[] = [
     subIntent: 'hello',
     patterns: ['hello', 'helo', 'hlo', 'namaste', 'namaskar', 'नमस्ते', 'हॅलो', 'हेलो'],
     responses: {
-      en: "Hello! 💗 Welcome to SakhiCare. What's on your mind today?",
-      hi: 'नमस्ते! 💗 SakhiCare में आपका स्वागत है। आज आपके मन में क्या चल रहा है?',
-      mr: 'नमस्कार! 💗 SakhiCare मध्ये तुमचे स्वागत आहे. आज तुमच्या मनात काय प्रश्न आहेत?',
+      en: "Hello! 💗 Welcome to Sakhi Care. What's on your mind today?",
+      hi: 'नमस्ते! 💗 Sakhi Care में आपका स्वागत है। आज आपके मन में क्या चल रहा है?',
+      mr: 'नमस्कार! 💗 Sakhi Care मध्ये तुमचे स्वागत आहे. आज तुमच्या मनात काय प्रश्न आहेत?',
     },
   },
   {

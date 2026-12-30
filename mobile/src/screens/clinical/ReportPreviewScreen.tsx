@@ -126,7 +126,7 @@ export const ReportPreviewScreen: React.FC<Props> = ({ navigation, route }) => {
         ) {
           await Sharing.shareAsync(uri, {
             mimeType: 'application/pdf',
-            dialogTitle: 'Open or Save SakhiCare PDF Report',
+            dialogTitle: 'Open or Save Sakhi Care PDF Report',
             UTI: 'com.adobe.pdf',
           });
           return;

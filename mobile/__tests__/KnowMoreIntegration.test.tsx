@@ -102,7 +102,7 @@ describe('Know More Conversational AI Assistant — Integration Tests', () => {
     await fireEvent.press(getByTestId('know-more-send-btn'));
 
     await waitFor(() => {
-      expect(getByText(/Welcome to SakhiCare/i)).toBeTruthy();
+      expect(getByText(/Welcome to Sakhi Care/i)).toBeTruthy();
     });
 
     // Simulate internet disconnect
@@ -111,7 +111,7 @@ describe('Know More Conversational AI Assistant — Integration Tests', () => {
     });
 
     expect(getByText('Offline · Saved health guidance available')).toBeTruthy();
-    expect(getByText(/Welcome to SakhiCare/i)).toBeTruthy();
+    expect(getByText(/Welcome to Sakhi Care/i)).toBeTruthy();
 
     // Simulate internet reconnect
     await act(async () => {
@@ -120,7 +120,7 @@ describe('Know More Conversational AI Assistant — Integration Tests', () => {
 
     expect(getByText('Online · Ready to chat')).toBeTruthy();
     expect(queryByTestId('know-more-offline-banner')).toBeNull();
-    expect(getByText(/Welcome to SakhiCare/i)).toBeTruthy();
+    expect(getByText(/Welcome to Sakhi Care/i)).toBeTruthy();
   });
 
   it('persists chat history in SQLite and restores it across store resets', async () => {
@@ -211,6 +211,62 @@ describe('Know More Conversational AI Assistant — Integration Tests', () => {
     });
 
     scrollToSpy.mockRestore();
+    scrollToEndSpy.mockRestore();
+  });
+
+  it('shows floating scroll-to-bottom button when scrolled away from bottom and hides after press', async () => {
+    const { ScrollView } = require('react-native');
+    const scrollToEndSpy = jest.spyOn(ScrollView.prototype, 'scrollToEnd');
+
+    const { queryByTestId, getByTestId } = await render(
+      <NavigationContainer>
+        <KnowMoreAssistantScreen />
+      </NavigationContainer>,
+    );
+
+    expect(queryByTestId('know-more-scroll-bottom-btn')).toBeNull();
+
+    const scrollView = getByTestId('know-more-scroll-view');
+    await act(async () => {
+      fireEvent.scroll(scrollView, {
+        nativeEvent: {
+          contentOffset: { y: 100 },
+          contentSize: { height: 1000 },
+          layoutMeasurement: { height: 500 },
+        },
+      });
+    });
+
+    const btn = getByTestId('know-more-scroll-bottom-btn');
+    expect(btn).toBeTruthy();
+
+    await fireEvent.press(btn);
+    expect(scrollToEndSpy).toHaveBeenCalledWith({ animated: true });
+
+    // Intermediate scroll frame while animation is still in progress: button stays stable
+    await act(async () => {
+      fireEvent.scroll(scrollView, {
+        nativeEvent: {
+          contentOffset: { y: 250 },
+          contentSize: { height: 1000 },
+          layoutMeasurement: { height: 500 },
+        },
+      });
+    });
+    expect(queryByTestId('know-more-scroll-bottom-btn')).toBeTruthy();
+
+    // Scroll settles at the bottom (within 24px tolerance): button hides cleanly
+    await act(async () => {
+      fireEvent.scroll(scrollView, {
+        nativeEvent: {
+          contentOffset: { y: 490 },
+          contentSize: { height: 1000 },
+          layoutMeasurement: { height: 500 },
+        },
+      });
+    });
+    expect(queryByTestId('know-more-scroll-bottom-btn')).toBeNull();
+
     scrollToEndSpy.mockRestore();
   });
 });

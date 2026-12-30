@@ -62,7 +62,7 @@ describe('Know More Services — Unit Tests', () => {
 
   describe('Local greeting and conversation handlers', () => {
     it('returns warm localized greetings without network calls', () => {
-      expect(handleGreeting('Hello', 'en').text).toContain('Welcome to SakhiCare');
+      expect(handleGreeting('Hello', 'en').text).toContain('Welcome to Sakhi Care');
       expect(handleGreeting('Hi!', 'en').text).toContain('How are you doing today');
       expect(handleGreeting('Good morning', 'hi').text).toContain('सुप्रभात');
       expect(handleGreeting('Good morning', 'mr').text).toContain('शुभ सकाळ');
